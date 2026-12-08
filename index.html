@@ -627,6 +627,7 @@ async function recognize(blob, k) {
   return pr[0][0] === k || pk >= .2;
 }
 
+if (DEBUG) window.__t = {loadAI, recognize, AI, labels};
 /* --- feuille photo --- */
 let curK = -1, tries = 0, camBusy = false;
 const STAT = t => { $("stat").textContent = t; };
