@@ -241,7 +241,6 @@ const U_HASH = "b499e97da07dc2749968326c1137b9757a373d8ca32e9076c487f2e5fe838166
 const P_HASH = "35663f1643d92697808c86a3bcfa11bec867379b4438a3e9c2149b6d88cd1596";
 const KEY = "secret-mtl-ok";
 const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents/deblocages.json";
-const LBL = "XAgNEkYFGxhdFgISTFMWHRUPWVMZVANUFgUbGBJVBRsPXVoMAAkSRgIDCFdEZ0UQUxYdHANGWU0bChJXTRcZQhYCEkxaWRlUD1pZDhsAU0IIfl1OV00EBF1CAlQDVBYMVA5dTk0bChJVAhcDUxYdGxtWUx9+XU5XTQQEXUICVANUFgxUBF1CTRcEXVUCGA1GU00QHltYBlQfU1UFERg4BBEVTEJeAgADElkLVA0SQgIbGFpUHwEfWjxfCA0SRgUbGF0WAhJMUxYZBg1EUwFUGF1ZGRwOQEMeHGYASgxUHFpZGRtMXVBNFUxGWQIABFBEGAcEEl8DVA0SRgEVH0ZfDlQPU0UIfl9OV00EBF1CAlQDVBYMVA5TQgVUDl1bD35fTldNBARdQgJUA1QWDFQPXVoCBgpHWk0GA0dYCVQOU0IFVA5dWw9+X05XTQQEXUICVANUFgxUCltMFw1MUFcZHExQVwEYTFtYTR0YQRYdFQ9ZVwodAlU8WQgNEkYFGxhdFgISTFMWHgMFX0UYHRg4AhEVTEJeAgADElkLVA0SVAQfBVxfZ0AQUxYdHANGWU0bChJXTRsCVxsdHQlRU00HG1tbHgEFRjxYCA0SRgUbGF0WAhJMUxYdHQlRU00bChJVBREJQVNnQRBTFh0cA0ZZTRsKEldNAwRXUwFUA1QWDhwJV0UIfllOV00EBF1CAlQDVBYMVBxTVQYVC1dSTRcEV1MeEWYHSgxUHFpZGRtMXVBNFUxAUw8YA1FeAhpMUV4IER9XPFsIDRJGBRsYXRYCEkxTFg4VH1tYAlQPWl8dflpOV00EBF1CAlQDVBYMVBxdXQgGTFFeBARmBEoMVBxaWRkbTF1QTRVMQloMDQVcUU0XDUBSZ0MQUxYdHANGWU0bChJXTR4FVUUMA0xCQxcOAFc8WggNEkYFGxhdFgISTEJDFw4AVxYdHQlRUx5+W05XTQQEXUICVANUFgxUHFpZGRtMUUMZVAVcQgJUHEdMFxgJEkYEEQ9XRWdFXAJKDFQcWlkZG0xdUE0VTEJTHwcDXDxcRF1OV00HCV5QBBFmAwZfCA0SRgUbGF0WAhJMUxYfGwNfPFxEX05XTQQEXUICVANUFgxUG1NaAX5dAgIRFUxCXgIAAxJZC1QNElABGwNAPFxEWU5XTQQEXUICVANUFgxUGFNUARFmAwZbCA0SRgUbGF0WAhJMUxYPEQg4B11DEFMWHRwDRllNGwoSV00HAVNEGQQEXVgIfl0CDhEVTEJeAgADElkLVA0SXgwaCDgHXU0QUxYdHANGWU0bChJXTRADVTxcRVxOV00EBF1CAlQDVBYMVA9TQmdFXQNKDFQcWlkZG0xdUE0VTEJaDBoYOAdcRhBTFh0cA0ZZTRsKEldNFgNdXWdFXQFKDFQcWlkZG0xdUE0VTFBZGQAAVzxcRVhOV00EBF1CAlQDVBYMVABTRhkbHDgHXEEQUxYdHANGWU0bChJXTQQJXDxcRVpOV00EBF1CAlQDVBYMVB9aWQh+XQMBERVMQl4CAAMSWQtUDRJBBBoIXUFnRV0KSgxUHFpZGRtMXVBNFUxRVx9+XQMPERVMQl4CAAMSWQtUDRJCCBgJRF8eHQNc";
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
@@ -577,39 +576,18 @@ function toast(t) {
 /* --- reconnaissance de l'objet (IA dans le téléphone) --- */
 const TJS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 const MID = "Xenova/mobileclip_s0";
-const TE_KEY = "secret-mtl-te1";
 let aiP = null, AI = {}, onProg = null;
-function labels() {
-  const raw = atob(LBL), key = "mtl26", out = [];
-  let s = ""; for (let i = 0; i < raw.length; i++) s += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
-  for (const line of decodeURIComponent(escape(s)).split("\n")) { const i = line.indexOf("|"); if (i > 0) out.push([+line.slice(0, i), line.slice(i + 1)]); }
-  return out;
-}
 function loadAI() {
   if (aiP) return aiP;
   aiP = (async () => {
-    const T = await import(TJS);
+    const [T, te] = await Promise.all([import(TJS), fetch("te.json").then(r => { if (!r.ok) throw new Error("te"); return r.json(); })]);
     T.env.allowLocalModels = false;
     const prog = {};
     const cb = x => { if (x && x.status === "progress" && x.total) { prog[x.file] = [x.loaded, x.total]; const a = Object.values(prog);
       onProg && onProg(a.reduce((s, v) => s + v[0], 0) / a.reduce((s, v) => s + v[1], 0)); } };
-    const opt = {dtype: "q8", device: "wasm", progress_callback: cb};
-    let te = null;
-    try { te = JSON.parse(localStorage.getItem(TE_KEY) || "null"); } catch (e) {}
-    if (!te) {
-      const tok = await T.AutoTokenizer.from_pretrained(MID);
-      const tm = await T.CLIPTextModelWithProjection.from_pretrained(MID, opt);
-      const L = labels();
-      const {text_embeds} = await tm(tok(L.map(x => x[1]), {padding: "max_length", truncation: true}));
-      const rows = text_embeds.normalize().tolist(), acc = new Map();
-      L.forEach(([c], i) => { const a = acc.get(c); if (a) { a.forEach((_, j) => a[j] += rows[i][j]); } else acc.set(c, rows[i].slice()); });
-      te = [...acc].map(([c, v]) => { const n = Math.hypot(...v); return [c, v.map(x => +(x / n).toFixed(5))]; });
-      try { localStorage.setItem(TE_KEY, JSON.stringify(te)); } catch (e) {}
-      try { tm.dispose && await tm.dispose(); } catch (e) {}
-    }
     AI.T = T; AI.te = te;
     AI.proc = await T.AutoProcessor.from_pretrained(MID);
-    AI.vis = await T.CLIPVisionModelWithProjection.from_pretrained(MID, opt);
+    AI.vis = await T.CLIPVisionModelWithProjection.from_pretrained(MID, {dtype: "fp16", device: "wasm", progress_callback: cb});
   })();
   aiP.catch(() => { aiP = null; });
   return aiP;
@@ -627,7 +605,7 @@ async function recognize(blob, k) {
   return pr[0][0] === k || pk >= .2;
 }
 
-if (DEBUG) window.__t = {loadAI, recognize, AI, labels};
+if (DEBUG) window.__t = {loadAI, recognize, AI};
 /* --- feuille photo --- */
 let curK = -1, tries = 0, camBusy = false;
 const STAT = t => { $("stat").textContent = t; };
