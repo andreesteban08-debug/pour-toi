@@ -618,7 +618,9 @@ const DATES = CLUES.map(([m_, d_]) => new Date(TARGET.getFullYear(), m_ - 1, d_)
 const IMGS = ["linear-gradient(160deg,#f6b8a8,#d2607a 55%,#3d1028)", "linear-gradient(200deg,#ffd7a8,#e98a72 60%,#5a1f2e)", "radial-gradient(circle at 30% 30%,#fff1d0,#e2c07f 40%,#7a3b3b)",
   "linear-gradient(170deg,#c9d7f2,#8e9fd4 50%,#2e2450)", "linear-gradient(150deg,#f3c3cf,#b04a6a 60%,#2a0b17)", "radial-gradient(circle at 70% 30%,#fde3b0,#d98b6a 45%,#4a1a28)",
   "linear-gradient(190deg,#e8d0f0,#b07ab8 55%,#331638)", "linear-gradient(165deg,#ffe0c2,#f08a8a 50%,#5c1530)", "radial-gradient(circle at 50% 40%,#fff6e0,#e2c07f 35%,#a8162e 75%)"];
-const ANY = new Set([0, DATES.length - 1]); /* ces jours-là, n'importe quelle photo valide */
+const ANY = new Set([0, DATES.length - 1]);
+/* objet attendu pour chaque date (13,15,17,19,21,22,23,24,25) : 15 = brosse à dents, 17 = chocolat chaud */
+const CLS = [0, 2, 1, 3, 4, 5, 6, 7, 0]; /* ces jours-là, n'importe quelle photo valide */
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
 /* --- état local : indices validés + photos --- */
@@ -830,7 +832,7 @@ $("camIn").addEventListener("change", async () => {
   else {
     onProg = p => STAT(`J'ouvre grand les yeux… ${Math.min(99, Math.round(p * 100))} %`);
     STAT(aiReady ? LOOK[tries % 3] : "J'ouvre grand les yeux…");
-    try { const t0 = Date.now(); ok = await recognize(pic.blob, k); onProg = null; STAT(LOOK[tries % 3]); const dt = Date.now() - t0; if (dt < 1500) await wait(1500 - dt); }
+    try { const t0 = Date.now(); ok = await recognize(pic.blob, CLS[k]); onProg = null; STAT(LOOK[tries % 3]); const dt = Date.now() - t0; if (dt < 1500) await wait(1500 - dt); }
     catch (e) { onProg = null; $("shot").classList.remove("scan"); STAT("Je n'arrive pas à me connecter… vérifie ta connexion et réessaie."); $("camLbl").textContent = "Réessayer"; camBusy = false; if (DEBUG) console.error(e); return; }
   }
   if (curK !== k) { camBusy = false; return; }
@@ -908,7 +910,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208223011";
+  const V = "20261208224215";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
