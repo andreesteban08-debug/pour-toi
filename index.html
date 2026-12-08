@@ -314,8 +314,8 @@ label.al-add{display:grid;place-items:center;margin:12px auto 0;width:min(320px,
 const TARGET = new Date(2026, 11, 25, 0, 0, 0);
 const CLUES = [[12,13],[12,15],[12,17],[12,19],[12,21],[12,22],[12,23],[12,24],[12,25]];
 const SALT = "mtl26:";
-const U_HASH = "b499e97da07dc2749968326c1137b9757a373d8ca32e9076c487f2e5fe838166";
-const P_HASH = "35663f1643d92697808c86a3bcfa11bec867379b4438a3e9c2149b6d88cd1596";
+const U_HASH = ["e2ddf4b60e5f690425c4155cbdf62dbc4c690773608204a28b5ea8e3915cac67", "5f7394f2bcbaf2ef3b8d12ce6b6bb57be4395f50e4a3da4012fe2e153148a390", "fe2480fb2d8f9549fafe1614523d2b08d29aad8a0a48c28b2149ea6b1f27fbbb"];
+const P_HASH = ["7f983c6a50c6ee7bcecd5f274ee5b7a741371c84835045638a7e6bf04555f5fb", "aa803eeb1e130374c6de74a28036db0d856eabe7e1186376a19b8622d1a84378", "255fd8cf16527f3eeae6e8b0b4784e5a8ff27c77759cebdee92d61df758445b8"];
 const KEY = "secret-mtl-ok";
 const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents/deblocages.json";
 const QS = new URLSearchParams(location.search);
@@ -552,7 +552,7 @@ $("seal").addEventListener("click", async () => {
 });
 
 /* ===================== SCÈNE 2 ===================== */
-const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, "");
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[^a-z0-9]/g, "");
 async function sha(s) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SALT + norm(s)));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -576,7 +576,7 @@ async function tryLogin() {
   if (empty.length) { empty.forEach(shakeBox); $("err").textContent = "Il faut remplir les deux lignes."; return; }
   busy = true;
   let ok = false;
-  try { const hu = await sha(u), hp = await sha(p); ok = hu === U_HASH && hp === P_HASH; ADMIN = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
+  try { const hu = await sha(u), hp = await sha(p); ok = U_HASH.includes(hu) && P_HASH.includes(hp); ADMIN = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
   if (!ok) {
     SFX.wrong(); [$("boxU"), $("boxP")].forEach(shakeBox);
     $("err").textContent = FAILS[nFail++ % FAILS.length];
@@ -945,7 +945,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208224504";
+  const V = "20261208225433";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
