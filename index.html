@@ -225,6 +225,16 @@ p{margin:0}
 label.go{display:grid;place-items:center;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:31;translate:-50% 0;padding:12px 20px;border-radius:99px;background:#fffaf6;color:var(--wax);font:600 15px/1.2 "Work Sans",sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.5);white-space:nowrap}
 .toast[hidden]{display:none}
+.ticket{position:relative;margin:40px auto 0;max-width:420px;padding:26px 22px 22px;border-radius:14px;background:#fffaf6;color:var(--brown);text-align:left;box-shadow:0 26px 50px -18px rgba(0,0,0,.9),0 0 0 1px rgba(226,192,127,.5);background-image:radial-gradient(circle at 0 62%,var(--night) 12px,#0000 13px),radial-gradient(circle at 100% 62%,var(--night) 12px,#0000 13px)}
+.ticket[hidden]{display:none}
+.tk-k{font-family:"Caveat",cursive;font-size:22px;color:#b0894a}
+.tk-t{margin-top:2px;font-family:"Pinyon Script",cursive;font-size:clamp(36px,10vw,46px);line-height:1.05;color:var(--wax)}
+.tk-rows{display:grid;gap:10px;margin:18px 0 0;padding:16px 0 0;border-top:2px dashed rgba(74,42,46,.25)}
+.tk-rows div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.tk-rows dt{font:600 12px/1 "Work Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a5a60}
+.tk-rows dd{margin:0;font:500 20px/1.2 "Bodoni Moda",serif;text-align:right}
+.tk-sac{margin-top:16px;font-family:"Caveat",cursive;font-size:21px;line-height:1.25}
+.tk-fin{margin-top:8px;font-family:"Caveat",cursive;font-size:21px;color:var(--wax)}
 .adm{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:29;display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
 .adm[hidden],.adm-p[hidden]{display:none}
 .adm-b{min-height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--gold);background:#25091a;color:var(--gold);font:600 13px/1 "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -267,6 +277,7 @@ label.al-add{display:grid;place-items:center;margin:12px auto 0;width:min(320px,
     </div>
     <p class="script" id="done">C'est l'heure, mon cœur.</p>
     <p class="next" id="next"></p>
+    <div class="ticket" id="ticket" hidden></div>
     <p class="script sec">Tes indices</p>
     <ul class="pols" id="pols"></ul>
     <div class="album" id="album" hidden>
@@ -310,6 +321,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["a7b7dfe37f55a6cce1729727603d9ff58898359f297de343c1f616c54efc31fb", "73220f9f91256119dc47f16d42770679bef1953d48d4452c8f573893db762fc6"], A_P = ["fa705a7e7b672e5a4efddfc032c47c9c4c12eab620660fcb805efbce9daaad0f", "bfa08f5a867a1f1b2975722cc66ec82d7a8f42e9df3bbc2b566bdb40c24cf10c"];
+const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRB0AxdYHkgZAHBUAwEGUHBGDWkXLqzcAkwYWRAZSk0GE0APSVsVU08fE0McRFdHSDJZUnZIf1dBBRoHUAFKD1ZcBw4bEUUPDQMFSgUUHFsDSEAXNzJZUg8ZTFEXUE9XNkwEXhJBBQFVAUwJDQgVHgAbUkALRF5ZBRtZUlkLDVBHBRwGFw2pjRJRDwEBAQ0OSBJDBRYUFUhKSEYVHwEQUlkPQ0dQSgwdG05KXV1AGE8ZFw0ZQltHSp/q6qJIARIXDAYbUBdKD35QSh0QAVkPDQ0VPhpVHkhKSfGcCQAABF8DX1NGShwAAA0aQVNWD0FXDw==";
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
 /* ==================== */
@@ -681,11 +693,33 @@ function fillPol(li, k, withGot) {
   if (s === "ready") { li.setAttribute("role", "button"); li.tabIndex = 0; li.setAttribute("aria-label", "Valider l'indice n°" + (k + 1) + " en le prenant en photo"); }
   else { li.removeAttribute("role"); li.removeAttribute("tabindex"); li.removeAttribute("aria-label"); }
 }
+/* --- la révélation du 25 --- */
+let ticketOn = false;
+function ticketHTML() {
+  const raw = atob(RV), key = "jour-j-25", bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+  const r = JSON.parse(new TextDecoder().decode(bytes)), e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<p class="tk-k">${e(r.k)}</p><p class="tk-t">${e(r.t)}</p><dl class="tk-rows">${r.rows.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join("")}</dl><p class="tk-sac">${e(r.sac)}</p><p class="tk-fin">${e(r.fin)}</p>`;
+}
+async function syncTicket(anim) {
+  const want = isDone(DATES.length - 1) && NOW() >= TARGET;
+  if (want === ticketOn) return; ticketOn = want;
+  const t = $("ticket");
+  if (!want) { t.hidden = true; t.innerHTML = ""; return; }
+  t.innerHTML = ticketHTML(); t.hidden = false;
+  if (anim) {
+    t.scrollIntoView({behavior: "smooth", block: "center"});
+    await wait(500); SFX.chime(); burst(160);
+    mo(t, {opacity: [0, 1], scale: [.6, 1], rotate: [-8, 0], y: [60, 0]}, {type: "spring", stiffness: 120, damping: 12});
+    mo([...t.children], {opacity: [0, 1], y: [12, 0]}, {delay: M && M.stagger ? M.stagger(.18, {startDelay: .4}) : 0, duration: .6, ease: EASE});
+  }
+}
 function renderPols() {
   $("pols").replaceChildren(...DATES.map((d, k) => {
     const li = document.createElement("li"); const rot = ((k * 37) % 9 - 4) * .9;
     li.dataset.r = rot; li.style.transform = `rotate(${rot}deg)`; fillPol(li, k, polsReady); return li;
   }));
+  syncTicket(false);
 }
 function updatePol(k, celebrate) {
   const li = $("pols").children[k]; if (!li) return;
@@ -694,6 +728,7 @@ function updatePol(k, celebrate) {
     if (!celebrate && was === "got") { li.classList.add("got"); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => li.classList.add("got")));
     if (celebrate) { const r = +li.dataset.r || 0; SFX.chime(); burst(90); mo(li, {scale: [1, 1.18, 1], rotate: [r, r - 6, r]}, {duration: .9, ease: EASE}); }
+    if (k === DATES.length - 1) setTimeout(() => syncTicket(!!celebrate), celebrate ? 1200 : 0);
   }
 }
 $("pols").addEventListener("click", e => { const li = e.target.closest(".pol"); if (li && li.dataset.state === "ready") openCam(+li.dataset.k); });
@@ -910,7 +945,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208224215";
+  const V = "20261208224504";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
