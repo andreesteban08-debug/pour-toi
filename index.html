@@ -20,18 +20,17 @@
 :root{color-scheme:dark;--night:#25091a;--night2:#3d1028;--paper:#f6e3df;--paper2:#ecd0ca;--ink:#fbeff0;--ink2:rgba(251,239,240,.75);--ink3:rgba(251,239,240,.55);--wax:#a8162e;--wax2:#d23a4f;--gold:#e2c07f;--brown:#4a2a2e;
 --fs-s:13px;--fs-b:16px;--fs-t:clamp(44px,13vw,64px);--ease:cubic-bezier(.22,1,.36,1);
 --shake-distance:6px;--shake-overshoot:4px;--shake-dur-a:80ms;--shake-dur-b:60ms;--shake-ease:cubic-bezier(.22,1,.36,1);--revert-dur:280ms;
---subtle-dur:455ms;--subtle-distance:.14em;--subtle-blur:.042em;--subtle-ease:cubic-bezier(.22,1,.36,1)}
+--subtle-dur:455ms;--subtle-distance:.14em;--subtle-blur:0em;--subtle-ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;color:var(--ink);font:400 var(--fs-b)/1.5 "Work Sans",system-ui,sans-serif;overflow:hidden;background:var(--night) radial-gradient(100% 70% at 50% 35%,var(--night2),var(--night) 72%)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .script{font-family:"Pinyon Script",cursive;font-weight:400;line-height:1}
 p{margin:0}
 .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));text-align:center;visibility:hidden;opacity:0;z-index:3}
 .scene.on{visibility:visible;opacity:1}
-#petals,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#petals{z-index:1}#fx{z-index:9}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .snd{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(226,192,127,.35);background:rgba(37,9,26,.5);color:var(--gold);display:none;place-items:center;cursor:pointer}
 .snd svg{width:20px;height:20px}
 .snd.off .w{display:none}
@@ -65,7 +64,28 @@ p{margin:0}
 @keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
 .tap{color:var(--ink3);font-size:var(--fs-s);letter-spacing:.04em}
 </style>
-<section class="scene on" id="s1">
+<style>
+#s0{gap:20px}
+.g-ico{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 40px -14px rgba(0,0,0,.9),0 0 0 1px rgba(226,192,127,.25);opacity:0}
+.g-txt{font-family:"Caveat",cursive;font-size:24px;line-height:1.25;color:var(--ink2)}
+.g-txt b{color:var(--paper)}
+#s0 .go{width:min(320px,100%);padding:0 24px}
+#s0 .go:disabled{opacity:.55}
+.g-help{max-width:22em;padding:14px 16px;border-radius:16px;background:rgba(226,192,127,.1);border:1px solid rgba(226,192,127,.3);color:var(--ink);font-size:15px;line-height:1.45}
+.g-help b{color:var(--gold)}
+.g-in{opacity:0}
+</style>
+<section class="scene" id="s0">
+  <img class="g-ico" id="gIco" src="icon-192.png" alt="">
+  <p class="script for g-in">Pour toi</p>
+  <p class="g-txt g-in" id="g0">Une lettre t'attend…<br>Installe-la sur ton téléphone pour l'ouvrir.</p>
+  <p class="g-txt" id="gOk" hidden>C'est installé&nbsp;♥<br>Ouvre <b>« Pour toi »</b> depuis ton écran d'accueil.</p>
+  <button class="go g-in" id="gBtn" type="button" disabled>Un instant…</button>
+  <p class="g-help" id="gHelp" hidden><span id="gHelpTxt"></span></p>
+  <button class="ghost g-in" id="gSkip" type="button">Plus tard, l'ouvrir ici</button>
+</section>
+
+<section class="scene" id="s1">
   <p class="script for" id="forTxt">Pour toi</p>
   <div class="env" id="env">
     <div class="back"></div>
@@ -121,8 +141,10 @@ p{margin:0}
 <!-- SCÈNE 3 · la constellation -->
 <style>
 #s3 svg{width:min(340px,86vw);height:auto;overflow:visible}
-.cst-line{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;filter:drop-shadow(0 0 4px rgba(226,192,127,.8))}
-.cst-star{fill:#fff;filter:drop-shadow(0 0 6px #fff)}
+.cst-line{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.cst-glow{fill:none;stroke:rgba(226,192,127,.25);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.cst-star{fill:#fff}
+.cst-halo{fill:rgba(255,255,255,.18)}
 .ini{margin-top:-8px;font-size:clamp(64px,19vw,96px);color:var(--paper);text-shadow:0 0 30px rgba(226,192,127,.55);opacity:0}
 .cap{margin-top:8px;color:var(--ink2);font-family:"Caveat",cursive;font-size:24px;opacity:0}
 </style>
@@ -163,13 +185,14 @@ p{margin:0}
 .pol:not(.got) .ph b{color:rgba(255,250,246,.25);font-size:20px}
 .pol .cap2{display:block;padding:6px 0 8px;font-family:"Caveat",cursive;font-size:17px;line-height:1;text-align:center}
 .pol.today{box-shadow:0 0 0 3px var(--gold),0 14px 24px -12px rgba(0,0,0,.85)}
-.pol.ready{cursor:pointer;animation:glow 1.8s ease-in-out infinite}
+.pol.ready{cursor:pointer;box-shadow:0 0 0 3px var(--gold),0 14px 24px -12px rgba(0,0,0,.85)}
+.pol.ready::after{content:"";position:absolute;inset:-8px;border-radius:6px;box-shadow:0 0 26px 6px rgba(226,192,127,.7);pointer-events:none;animation:glow 1.8s ease-in-out infinite;will-change:opacity}
 .pol.ready .ph b{color:var(--gold);font-size:inherit}
 .pol.ready .cap2{color:var(--wax);font-weight:600}
-@keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 10px rgba(226,192,127,.35),0 14px 24px -12px rgba(0,0,0,.85)}50%{box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(226,192,127,.8),0 14px 24px -12px rgba(0,0,0,.85)}}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
 .pol.hasph.got .ph b{opacity:0}
 .inst{margin:16px auto 0;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(226,192,127,.45);background:rgba(226,192,127,.08);color:var(--gold);font:600 14px/1 "Work Sans",sans-serif;cursor:pointer}
-.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,4,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,4,12,.88)}
 .sheet[hidden]{display:none}
 .sheet-card{position:relative;width:min(440px,100%);max-height:94vh;overflow:auto;padding:28px 22px max(22px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fffaf6;color:var(--brown);text-align:center;box-shadow:0 -20px 50px rgba(0,0,0,.6)}
 .sheet-card .st{font-size:clamp(38px,11vw,48px);color:var(--wax)}
@@ -217,7 +240,6 @@ label.go{display:grid;place-items:center;margin-top:6px}
   </div>
 </section>
 
-<canvas id="fx"></canvas>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="sheet-card" id="sheetCard">
     <button class="x" id="sheetX" type="button" aria-label="Fermer">×</button>
@@ -332,7 +354,7 @@ $("snd").addEventListener("click", () => {
 
 /* ===================== PÉTALES ===================== */
 const pc = $("petals"), px = pc.getContext("2d");
-let PW, PH, DPR = Math.min(2, devicePixelRatio || 1);
+let PW, PH, DPR = Math.min(1.25, devicePixelRatio || 1);
 const petals = [];
 function sizeP() { PW = pc.width = innerWidth * DPR; PH = pc.height = innerHeight * DPR; }
 sizeP(); addEventListener("resize", sizeP);
@@ -342,13 +364,14 @@ function petal(burst) {
     s: (6 + Math.random() * 8) * DPR, r: Math.random() * 6, vr: (Math.random() - .5) * .06, f: Math.random() * 6, burst,
     c: ["#d23a4f", "#a8162e", "#f0a3ad", "#f6e3df", "#e2c07f"][Math.floor(Math.random() * (burst ? 5 : 3))]};
 }
-for (let i = 0; i < 22; i++) petals.push(petal(false));
+for (let i = 0; i < 14; i++) petals.push(petal(false));
 function drawPetal(p) {
   px.save(); px.translate(p.x, p.y); px.rotate(p.r); px.scale(1, .55 + .45 * Math.cos(p.f));
   px.fillStyle = p.c; px.globalAlpha = p.burst ? Math.max(0, p.a ?? 1) : .7;
   px.beginPath(); px.moveTo(0, -p.s); px.bezierCurveTo(p.s, -p.s * .6, p.s * .7, p.s * .6, 0, p.s); px.bezierCurveTo(-p.s * .7, p.s * .6, -p.s, -p.s * .6, 0, -p.s); px.fill(); px.restore();
 }
 (function loop() {
+  if (document.hidden) { setTimeout(() => requestAnimationFrame(loop), 500); return; }
   px.clearRect(0, 0, PW, PH);
   for (let i = petals.length - 1; i >= 0; i--) {
     const p = petals[i];
@@ -358,15 +381,55 @@ function drawPetal(p) {
   }
   if (!RM) requestAnimationFrame(loop);
 })();
-function burst(n = 140) { if (RM) return; for (let i = 0; i < n; i++) petals.push(petal(true)); }
+function burst(n = 140) { if (RM) return; n = Math.min(n, 70); for (let i = 0; i < n; i++) petals.push(petal(true)); }
+
+/* ===================== INSTALLATION ===================== */
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || document.referrer.startsWith("android-app://");
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent), MOBILE = IOS || /android/i.test(navigator.userAgent);
+let deferredInstall = null, gateOn = false;
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredInstall = e;
+  if (gateOn) gateReady();
+  if (typeof opened !== "undefined" && opened) $("inst").hidden = false;
+});
+addEventListener("appinstalled", () => {
+  deferredInstall = null; $("inst").hidden = true;
+  if (gateOn) { $("g0").hidden = true; $("gOk").hidden = false; $("gHelp").hidden = true; $("gBtn").hidden = true; mo($("gOk"), {opacity: [0, 1], y: [10, 0]}, {duration: .5, ease: EASE}); SFX.chime && SFX.chime(); }
+});
+function gateReady() { const b = $("gBtn"); b.disabled = false; b.textContent = "Installer"; $("gHelp").hidden = true; }
+async function doInstall() {
+  audioOn();
+  if (!deferredInstall) { $("gHelp").hidden = false; return; }
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (e) {}
+  deferredInstall = null;
+}
+function startGate() {
+  gateOn = true;
+  $("s1").classList.remove("on"); $("s0").classList.add("on");
+  $("gHelpTxt").innerHTML = IOS
+    ? "Touche le bouton <b>Partager</b> en bas de l'écran, puis <b>« Sur l'écran d'accueil »</b>."
+    : "Touche les <b>trois petits points ⋮</b> en haut à droite, puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.";
+  if (deferredInstall) gateReady();
+  else setTimeout(() => { if (!deferredInstall && gateOn) { $("gBtn").disabled = false; $("gBtn").textContent = "Comment l'installer ?"; } }, 2500);
+  mo($("gIco"), {opacity: [0, 1], scale: [.6, 1], rotate: [-12, 0]}, {type: "spring", stiffness: 120, damping: 12});
+  mo([...$("s0").querySelectorAll(".g-in")], {opacity: [0, 1], y: [14, 0]}, {delay: M && M.stagger ? M.stagger(.12, {startDelay: .3}) : 0, duration: .6, ease: EASE});
+}
+$("gBtn").addEventListener("click", doInstall);
+$("gSkip").addEventListener("click", async () => { gateOn = false; await scene("s1"); intro(); });
+$("inst").addEventListener("click", async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; $("inst").hidden = true; });
 
 /* ===================== SCÈNE 1 ===================== */
 if (location.hash === "#reset-indices") { try { localStorage.removeItem("secret-mtl-st"); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
 addEventListener("hashchange", () => { if (location.hash === "#reset") { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = ""; location.reload(); } });
 let remembered = false;
 try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } remembered = localStorage.getItem(KEY) === "1"; } catch (e) {}
-mo($("forTxt"), {opacity: [0, 1], y: [16, 0]}, {duration: .9, ease: EASE});
-mo($("env"), {opacity: [0, 1], y: [60, 0], rotate: [-6, 0]}, {type: "spring", stiffness: 90, damping: 13, delay: .2});
+function intro() {
+  $("s1").classList.add("on");
+  mo($("forTxt"), {opacity: [0, 1], y: [16, 0]}, {duration: .9, ease: EASE});
+  mo($("env"), {opacity: [0, 1], y: [60, 0], rotate: [-6, 0]}, {type: "spring", stiffness: 90, damping: 13, delay: .2});
+}
+if (MOBILE && !STANDALONE && !QS.has("ici")) startGate(); else intro();
 let opening = false;
 $("seal").addEventListener("click", async () => {
   if (opening) return; opening = true;
@@ -444,17 +507,17 @@ async function constellation(fast) {
   const svg = $("cst"), pts = [];
   for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2; pts.push([16 * Math.sin(t) ** 3 * .95, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .95]); }
   const d = "M" + pts.map(p => p.map(v => v.toFixed(2)).join(" ")).join(" L") + " Z";
-  svg.innerHTML = `<path class="cst-line" id="cl" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>` +
+  svg.innerHTML = `<path class="cst-glow" id="cg" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>` + pts.map((p, i) => `<circle class="cst-halo" cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="${i % 4 ? 1.3 : 2}" opacity="0"/>`).join("") + `<path class="cst-line" id="cl" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>` +
     pts.map((p, i) => `<circle class="cst-star" cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="${i % 4 ? .55 : .85}" opacity="0"/>`).join("") +
     Array.from({length: 30}, () => `<circle cx="${(Math.random() * 44 - 22).toFixed(1)}" cy="${(Math.random() * 40 - 20).toFixed(1)}" r=".18" fill="#fff" opacity="${(.2 + Math.random() * .5).toFixed(2)}"/>`).join("");
-  const stars = [...svg.querySelectorAll(".cst-star")];
+  const stars = [...svg.querySelectorAll(".cst-star")], halos = [...svg.querySelectorAll(".cst-halo")];
   for (let i = 0; i < stars.length; i++) {
-    setTimeout(() => { SFX.twinkle(i); mo(stars[i], {opacity: [0, 1], r: [0, +stars[i].getAttribute("r")]}, {duration: .5, ease: EASE}); if (RM || !M) stars[i].setAttribute("opacity", 1); }, (fast ? 50 : 110) * i);
+    setTimeout(() => { SFX.twinkle(i); mo(halos[i], {opacity: [0, 1]}, {duration: .6}); if (RM || !M) halos[i].setAttribute("opacity", 1); mo(stars[i], {opacity: [0, 1], r: [0, +stars[i].getAttribute("r")]}, {duration: .5, ease: EASE}); if (RM || !M) stars[i].setAttribute("opacity", 1); }, (fast ? 50 : 110) * i);
   }
   await wait((fast ? 50 : 110) * stars.length + 200);
-  const cl = $("cl");
-  if (RM || !M) cl.setAttribute("stroke-dashoffset", "0");
-  else await mo(cl, {strokeDashoffset: [1, 0]}, {duration: fast ? 1 : 2.2, ease: "easeInOut"});
+  const cl = $("cl"), cg = $("cg");
+  if (RM || !M) { cl.setAttribute("stroke-dashoffset", "0"); cg.setAttribute("stroke-dashoffset", "0"); }
+  else { mo(cg, {strokeDashoffset: [1, 0]}, {duration: fast ? 1 : 2.2, ease: "easeInOut"}); await mo(cl, {strokeDashoffset: [1, 0]}, {duration: fast ? 1 : 2.2, ease: "easeInOut"}); }
   mo(svg, {scale: [1, 1.08, 1]}, {duration: .9, ease: EASE});
   await mo($("ini"), {opacity: [0, 1], scale: [.85, 1], filter: ["blur(6px)", "blur(0px)"]}, {duration: 1.1, ease: EASE});
   await mo($("cap"), {opacity: [0, 1], y: [8, 0]}, {duration: .6});
@@ -663,11 +726,6 @@ $("camIn").addEventListener("change", async () => {
   }
   camBusy = false;
 });
-
-/* --- installation sur l'écran d'accueil --- */
-let deferredInstall = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (opened) $("inst").hidden = false; });
-$("inst").addEventListener("click", async () => { if (!deferredInstall) return; deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; $("inst").hidden = true; });
 
 let opened = false;
 async function openSecret() {
