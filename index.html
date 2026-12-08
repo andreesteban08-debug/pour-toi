@@ -237,7 +237,20 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .adm-d button.on{background:var(--wax);color:#fff;border-color:var(--wax)}
 .album{position:relative;margin-top:44px;padding:24px 16px;border-radius:20px;border:1.5px dashed rgba(226,192,127,.35);color:var(--ink2)}
 .album .script{display:block;font-size:clamp(38px,10vw,48px);color:var(--paper);margin-bottom:8px}
-.album .lock{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(226,192,127,.12);color:var(--gold);margin-bottom:8px}
+.al-sub{color:var(--ink2);font-family:"Caveat",cursive;font-size:22px}
+.al-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0}
+.al-grid:empty{display:none}
+.al-grid button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;background:#2a1412;cursor:pointer}
+.al-grid img{width:100%;height:100%;object-fit:cover;display:block}
+label.al-add{display:grid;place-items:center;margin:12px auto 0;width:min(320px,100%)}
+.al-note{margin-top:10px;font-size:13px;color:var(--ink3)}
+.alv{position:fixed;inset:0;z-index:40;background:rgba(14,2,8,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:pan-y}
+.alv[hidden]{display:none}
+.alv img{max-width:100%;max-height:78vh;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.alv-bar{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+.alv-bar button,.alv-bar a,.alv-x{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(226,192,127,.4);background:rgba(37,9,26,.8);color:var(--gold);font:600 14px/44px "Work Sans",sans-serif;text-decoration:none;cursor:pointer}
+.alv-x{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:44px;padding:0;font-size:24px;line-height:42px}
+.alv-n{position:absolute;top:max(24px,env(safe-area-inset-top));left:0;right:0;text-align:center;color:var(--ink3);font-size:14px}
 .foot{margin:40px 0 8px;color:var(--ink3);font-size:var(--fs-s)}
 .replay{margin:0 auto 24px;display:block;color:var(--gold)}
 </style>
@@ -257,9 +270,11 @@ label.go{display:grid;place-items:center;margin-top:6px}
     <p class="script sec">Tes indices</p>
     <ul class="pols" id="pols"></ul>
     <div class="album" id="album" hidden>
-      <span class="lock" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
       <span class="script">Notre album</span>
-      <p id="albumTxt"></p>
+      <p class="al-sub">Nos souvenirs, rien qu'à nous.</p>
+      <div class="al-grid" id="alGrid"></div>
+      <label class="go al-add"><span id="alLbl">Ajouter des photos</span><input type="file" id="alIn" accept="image/*" multiple hidden></label>
+      <p class="al-note">Les photos restent sur ton téléphone.</p>
     </div>
     <button class="inst" id="inst" type="button" hidden>Installer sur mon téléphone</button>
     <p class="foot">Reviens ici après chaque indice.</p>
@@ -278,6 +293,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
   </div>
 </div>
 <p class="toast" id="toast" role="status" hidden></p>
+<div class="alv" id="alv" hidden role="dialog" aria-modal="true" aria-label="Photo de l'album"><p class="alv-n" id="alvN"></p><button class="alv-x" id="alvX" type="button" aria-label="Fermer">×</button><img id="alvImg" alt=""><div class="alv-bar"><button type="button" id="alvPrev" aria-label="Photo précédente">‹</button><a id="alvSave" href="#">Enregistrer</a><button type="button" id="alvDel">Supprimer</button><button type="button" id="alvNext" aria-label="Photo suivante">›</button></div></div>
 <div class="adm" id="adm" hidden><button class="adm-b" id="admBtn" type="button">Coulisses</button><div class="adm-p" id="admP" hidden><p class="adm-t">Mode test · rien n'est envoyé à son téléphone</p><p id="admNow"></p><div class="adm-d" id="admDates"></div><button type="button" id="admUnlock">Valider l'indice en attente (sans photo)</button><button type="button" id="admClear">Effacer mes tests</button><button type="button" id="admOut">Quitter les coulisses</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
@@ -293,7 +309,7 @@ const KEY = "secret-mtl-ok";
 const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents/deblocages.json";
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
-const A_U = "a7b7dfe37f55a6cce1729727603d9ff58898359f297de343c1f616c54efc31fb", A_P = "fa705a7e7b672e5a4efddfc032c47c9c4c12eab620660fcb805efbce9daaad0f";
+const A_U = ["a7b7dfe37f55a6cce1729727603d9ff58898359f297de343c1f616c54efc31fb", "73220f9f91256119dc47f16d42770679bef1953d48d4452c8f573893db762fc6"], A_P = ["fa705a7e7b672e5a4efddfc032c47c9c4c12eab620660fcb805efbce9daaad0f", "bfa08f5a867a1f1b2975722cc66ec82d7a8f42e9df3bbc2b566bdb40c24cf10c"];
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
 /* ==================== */
@@ -548,7 +564,7 @@ async function tryLogin() {
   if (empty.length) { empty.forEach(shakeBox); $("err").textContent = "Il faut remplir les deux lignes."; return; }
   busy = true;
   let ok = false;
-  try { const hu = await sha(u), hp = await sha(p); ok = hu === U_HASH && hp === P_HASH; if (!ok && hu === A_U && hp === A_P) { ok = true; ADMIN = true; } } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
+  try { const hu = await sha(u), hp = await sha(p); ok = hu === U_HASH && hp === P_HASH; ADMIN = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
   if (!ok) {
     SFX.wrong(); [$("boxU"), $("boxP")].forEach(shakeBox);
     $("err").textContent = FAILS[nFail++ % FAILS.length];
@@ -681,9 +697,57 @@ function updatePol(k, celebrate) {
 $("pols").addEventListener("click", e => { const li = e.target.closest(".pol"); if (li && li.dataset.state === "ready") openCam(+li.dataset.k); });
 $("pols").addEventListener("keydown", e => { const li = e.target.closest(".pol"); if (li && li.dataset.state === "ready" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCam(+li.dataset.k); } });
 
-function renderAlbum(now) {
-  if (now >= TARGET) { $("album").hidden = false; $("album").querySelector(".lock").innerHTML = "♥"; $("albumTxt").textContent = "Bientôt, toutes nos photos ici."; }
+/* --- album (après le 25) : photos gardées dans le téléphone (IndexedDB) --- */
+let alShown = false, AL = [], alUrls = [], alCur = 0;
+function idb() {
+  return new Promise((res, rej) => { const q = indexedDB.open(ADMIN ? "ouvre-moi-album-test" : "ouvre-moi-album", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("p", {keyPath: "id"}); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
 }
+async function alAll() { const db = await idb(); return new Promise((res, rej) => { const out = [], q = db.transaction("p").objectStore("p").openCursor();
+  q.onsuccess = e => { const c = e.target.result; if (c) { out.push(c.value); c.continue(); } else res(out.sort((a, b) => a.t - b.t)); }; q.onerror = () => rej(q.error); }); }
+async function alTx(fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("p", "readwrite"); fn(tx.objectStore("p")); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function alRender() {
+  try { AL = await alAll(); } catch (e) { AL = []; }
+  alUrls.forEach(u => URL.revokeObjectURL(u)); alUrls = AL.map(p => URL.createObjectURL(p.b));
+  $("alGrid").innerHTML = AL.map((p, i) => `<button type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}"><img src="${alUrls[i]}" alt="" loading="lazy"></button>`).join("");
+}
+function renderAlbum(now) {
+  const show = now >= TARGET;
+  $("album").hidden = !show;
+  if (show && !alShown) { alShown = true; alRender(); }
+}
+$("alIn").addEventListener("change", async () => {
+  const files = [...($("alIn").files || [])]; if (!files.length) return;
+  $("alLbl").textContent = "J'ajoute tes photos…";
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  for (const f of files) {
+    try { const bmp = await createImageBitmap(f, {imageOrientation: "from-image"}).catch(() => createImageBitmap(f));
+      const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+      await alTx(st => st.put({id: Date.now() + "-" + Math.random().toString(36).slice(2), t: Date.now(), b: blob}));
+    } catch (e) { if (DEBUG) console.error(e); }
+  }
+  $("alIn").value = ""; $("alLbl").textContent = "Ajouter des photos";
+  await alRender(); SFX.chime(); burst(40);
+  const last = $("alGrid").lastElementChild; if (last) last.scrollIntoView({behavior: "smooth", block: "center"});
+});
+function alShow(i) {
+  if (!AL.length) return alClose();
+  alCur = (i + AL.length) % AL.length;
+  $("alvImg").src = alUrls[alCur]; $("alvN").textContent = (alCur + 1) + " / " + AL.length;
+  $("alvSave").href = alUrls[alCur]; $("alvSave").download = "souvenir-" + (alCur + 1) + ".jpg";
+}
+function alClose() { $("alv").hidden = true; }
+$("alGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("alv").hidden = false; alShow(+b.dataset.i); mo($("alvImg"), {opacity: [0, 1], scale: [.92, 1]}, {duration: .3, ease: EASE}); });
+$("alvX").addEventListener("click", alClose);
+$("alvPrev").addEventListener("click", () => alShow(alCur - 1));
+$("alvNext").addEventListener("click", () => alShow(alCur + 1));
+$("alvDel").addEventListener("click", async () => { const p = AL[alCur]; if (!p) return; await alTx(st => st.delete(p.id)); await alRender(); if (!AL.length) alClose(); else alShow(Math.min(alCur, AL.length - 1)); });
+let alX = null;
+$("alv").addEventListener("pointerdown", e => { alX = e.clientX; });
+$("alv").addEventListener("pointerup", e => { if (alX === null) return; const dx = e.clientX - alX; alX = null; if (Math.abs(dx) > 50) alShow(alCur + (dx < 0 ? 1 : -1)); });
+document.addEventListener("keydown", e => { if ($("alv").hidden) return; if (e.key === "Escape") alClose(); if (e.key === "ArrowRight") alShow(alCur + 1); if (e.key === "ArrowLeft") alShow(alCur - 1); });
 
 /* --- déblocage à distance (fichier deblocages.json du dépôt) --- */
 let pollTimer = null;
@@ -805,7 +869,7 @@ function setupAdmin() {
   $("admDates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.k === "now" ? "now" : +b.dataset.k); });
   $("admBtn").addEventListener("click", () => { const p = $("admP"); p.hidden = !p.hidden; });
   $("admUnlock").addEventListener("click", () => { const k = DATES.findIndex((_, i) => polState(i) === "ready"); if (k < 0) return toast("Aucun indice en attente"); ST.v[k] = 1; saveST(); updatePol(k, true); });
-  $("admClear").addEventListener("click", () => { ST = {v: {}, ph: {}}; saveST(); renderPols(); toast("Tests effacés"); });
+  $("admClear").addEventListener("click", async () => { ST = {v: {}, ph: {}}; saveST(); renderPols(); try { await alTx(st => st.clear()); await alRender(); } catch (e) {} toast("Tests effacés"); });
   $("admOut").addEventListener("click", () => { try { localStorage.removeItem(KEY); localStorage.removeItem(ST_KEY); } catch (e) {} location.reload(); });
   go("now");
 }
@@ -844,7 +908,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208221052";
+  const V = "20261208223011";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
