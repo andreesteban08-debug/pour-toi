@@ -225,6 +225,16 @@ p{margin:0}
 label.go{display:grid;place-items:center;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:31;translate:-50% 0;padding:12px 20px;border-radius:99px;background:#fffaf6;color:var(--wax);font:600 15px/1.2 "Work Sans",sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.5);white-space:nowrap}
 .toast[hidden]{display:none}
+.adm{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:29;display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
+.adm[hidden],.adm-p[hidden]{display:none}
+.adm-b{min-height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--gold);background:#25091a;color:var(--gold);font:600 13px/1 "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.adm-p{width:min(340px,calc(100vw - 24px));padding:14px;border-radius:18px;background:#fffaf6;color:var(--brown);box-shadow:0 20px 50px rgba(0,0,0,.6);font:400 14px/1.4 "Work Sans",sans-serif;display:grid;gap:8px}
+.adm-t{font-weight:600;color:var(--wax)}
+.adm-d{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.adm-p button{min-height:40px;border-radius:10px;border:1px solid rgba(74,42,46,.2);background:#fff;color:var(--brown);font:600 13px/1.1 "Work Sans",sans-serif}
+.adm-d button{min-height:36px;font-size:12px}
+.adm-d button:first-child{grid-column:1/-1}
+.adm-d button.on{background:var(--wax);color:#fff;border-color:var(--wax)}
 .album{position:relative;margin-top:44px;padding:24px 16px;border-radius:20px;border:1.5px dashed rgba(226,192,127,.35);color:var(--ink2)}
 .album .script{display:block;font-size:clamp(38px,10vw,48px);color:var(--paper);margin-bottom:8px}
 .album .lock{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(226,192,127,.12);color:var(--gold);margin-bottom:8px}
@@ -268,6 +278,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
   </div>
 </div>
 <p class="toast" id="toast" role="status" hidden></p>
+<div class="adm" id="adm" hidden><button class="adm-b" id="admBtn" type="button">Coulisses</button><div class="adm-p" id="admP" hidden><p class="adm-t">Mode test · rien n'est envoyé à son téléphone</p><p id="admNow"></p><div class="adm-d" id="admDates"></div><button type="button" id="admUnlock">Valider l'indice en attente (sans photo)</button><button type="button" id="admClear">Effacer mes tests</button><button type="button" id="admOut">Quitter les coulisses</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script>
@@ -282,7 +293,8 @@ const KEY = "secret-mtl-ok";
 const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents/deblocages.json";
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
-const OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
+const A_U = "a7b7dfe37f55a6cce1729727603d9ff58898359f297de343c1f616c54efc31fb", A_P = "fa705a7e7b672e5a4efddfc032c47c9c4c12eab620660fcb805efbce9daaad0f";
+let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
 /* ==================== */
 
@@ -304,11 +316,12 @@ function mo(el, kf, opt = {}) {
   if (RM || !M || !M.animate) return done();
   try { return M.animate(el, kf, opt).finished || Promise.resolve(); } catch (e) { return done(); }
 }
-async function scene(id) {
+async function scene(id, onShow) {
   const olds = [...document.querySelectorAll(".scene.on")].filter(s => s.id !== id);
   await Promise.all(olds.map(s => mo(s, {opacity: 0}, {duration: .35})));
   for (const s of olds) { s.classList.remove("on"); s.style.opacity = ""; s.style.transform = ""; }
   const n = $(id); n.style.opacity = "0"; n.classList.add("on");
+  onShow && onShow();
   return mo(n, {opacity: [0, 1]}, {duration: .6});
 }
 
@@ -472,7 +485,8 @@ $("inst").addEventListener("click", async () => { if (!deferredInstall) return; 
 if (location.hash === "#reset-indices") { try { localStorage.removeItem("secret-mtl-st"); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
 addEventListener("hashchange", () => { if (location.hash === "#reset") { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = ""; location.reload(); } });
 let remembered = false;
-try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } remembered = localStorage.getItem(KEY) === "1"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
+var ADMIN = false;
+try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a"; ADMIN = kv === "a"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
 function intro() {
   $("s1").classList.add("on");
   mo($("forTxt"), {opacity: [0, 1], y: [16, 0]}, {duration: .9, ease: EASE});
@@ -501,9 +515,12 @@ $("seal").addEventListener("click", async () => {
   await wait(350);
   $("snd").style.display = "grid";
   if (remembered) { await scene("s3"); return constellation(true); }
-  await scene("s2");
-  mo($("paper"), {y: [500, 0], rotate: [4, 0]}, {type: "spring", stiffness: 110, damping: 17});
-  mo($("go").parentElement, {opacity: [0, 1], y: [30, 0]}, {delay: .5, duration: .5, ease: EASE});
+  const dock = $("go").parentElement;
+  const far = Math.round(innerHeight * 1.1); $("paper").style.transform = `translateY(${far}px) rotate(4deg)`; dock.style.opacity = "0";
+  await scene("s2", () => {
+    mo($("paper"), {y: [far, 0], rotate: [4, 0]}, {type: "spring", stiffness: 110, damping: 17});
+    mo(dock, {opacity: [0, 1], y: [30, 0]}, {delay: .5, duration: .5, ease: EASE});
+  });
 });
 
 /* ===================== SCÈNE 2 ===================== */
@@ -531,14 +548,14 @@ async function tryLogin() {
   if (empty.length) { empty.forEach(shakeBox); $("err").textContent = "Il faut remplir les deux lignes."; return; }
   busy = true;
   let ok = false;
-  try { ok = (await sha(u)) === U_HASH && (await sha(p)) === P_HASH; } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
+  try { const hu = await sha(u), hp = await sha(p); ok = hu === U_HASH && hp === P_HASH; if (!ok && hu === A_U && hp === A_P) { ok = true; ADMIN = true; } } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
   if (!ok) {
     SFX.wrong(); [$("boxU"), $("boxP")].forEach(shakeBox);
     $("err").textContent = FAILS[nFail++ % FAILS.length];
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
     $("p").value = ""; busy = false; return;
   }
-  try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  try { localStorage.setItem(KEY, ADMIN ? "a" : "1"); } catch (e) {}
   document.activeElement && document.activeElement.blur();
   $("err").textContent = "";
   SFX.chime();
@@ -589,9 +606,12 @@ const ANY = new Set([0, DATES.length - 1]); /* ces jours-là, n'importe quelle p
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
 /* --- état local : indices validés + photos --- */
-const ST_KEY = "secret-mtl-st";
+let ST_KEY = "secret-mtl-st";
 let ST = {v: {}, ph: {}};
-try { const s = JSON.parse(localStorage.getItem(ST_KEY) || "null"); if (s && s.v) ST = {v: s.v, ph: s.ph || {}}; } catch (e) {}
+function loadST() {
+  ST_KEY = ADMIN ? "secret-mtl-st-admin" : "secret-mtl-st"; ST = {v: {}, ph: {}};
+  try { const s = JSON.parse(localStorage.getItem(ST_KEY) || "null"); if (s && s.v) ST = {v: s.v, ph: s.ph || {}}; } catch (e) {}
+}
 function saveST() {
   try { localStorage.setItem(ST_KEY, JSON.stringify(ST)); }
   catch (e) { try { localStorage.setItem(ST_KEY, JSON.stringify({v: ST.v, ph: {}})); } catch (e2) {} }
@@ -770,9 +790,29 @@ $("replay").addEventListener("click", async () => {
   await mo(document.body, {opacity: [1, 0]}, {duration: .5});
   location.reload();
 });
+/* --- vue admin (coulisses) : voyager dans le temps, tester sans toucher au vrai téléphone --- */
+function setupAdmin() {
+  $("adm").hidden = false;
+  const today = new Date();
+  const btns = DATES.map((d, k) => `<button type="button" data-k="${k}">${d.getDate()} déc.</button>`).join("");
+  $("admDates").innerHTML = `<button type="button" data-k="now">Aujourd'hui</button>` + btns;
+  const go = when => {
+    OFF = when === "now" ? 0 : (new Date(DATES[when].getFullYear(), DATES[when].getMonth(), DATES[when].getDate(), 0, 1) - Date.now());
+    renderPols(); lastDay = ""; tick();
+    $("admNow").textContent = "Date simulée : " + NOW().toLocaleString("fr-FR", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
+    [...$("admDates").children].forEach(b => b.classList.toggle("on", b.dataset.k === String(when)));
+  };
+  $("admDates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.k === "now" ? "now" : +b.dataset.k); });
+  $("admBtn").addEventListener("click", () => { const p = $("admP"); p.hidden = !p.hidden; });
+  $("admUnlock").addEventListener("click", () => { const k = DATES.findIndex((_, i) => polState(i) === "ready"); if (k < 0) return toast("Aucun indice en attente"); ST.v[k] = 1; saveST(); updatePol(k, true); });
+  $("admClear").addEventListener("click", () => { ST = {v: {}, ph: {}}; saveST(); renderPols(); toast("Tests effacés"); });
+  $("admOut").addEventListener("click", () => { try { localStorage.removeItem(KEY); localStorage.removeItem(ST_KEY); } catch (e) {} location.reload(); });
+  go("now");
+}
 let opened = false, prepped = false;
 function prepSecret() {
   if (prepped) return; prepped = true;
+  loadST(); if (ADMIN) setupAdmin();
   renderPols(); tick();
   const hide = [$("k1"), $("lead"), $("next"), ...$("cd").children, document.querySelector(".sec"), $("album"), document.querySelector(".foot"), ...$("pols").children];
   hide.forEach(x => x.style.opacity = "0");
@@ -804,7 +844,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208220211";
+  const V = "20261208221052";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
