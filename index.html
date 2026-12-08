@@ -34,11 +34,25 @@ p{margin:0}
 .snd{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(226,192,127,.35);background:rgba(37,9,26,.5);color:var(--gold);display:none;place-items:center;cursor:pointer}
 .snd svg{width:20px;height:20px}
 .snd.off .w{display:none}
+.mus{right:auto;left:max(16px,env(safe-area-inset-left))}
+.musp{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 54px);z-index:13;width:min(300px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:8px;border-radius:18px;background:#fffaf6;color:var(--brown);box-shadow:0 20px 50px -10px rgba(0,0,0,.7);text-align:left}
+.musp[hidden]{display:none}
+.musp p{margin:6px 10px 8px;font-family:"Caveat",cursive;font-size:22px;color:var(--wax)}
+.musp button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border:0;border-radius:12px;background:none;color:inherit;font:400 15px/1.25 "Work Sans",sans-serif;text-align:left;cursor:pointer}
+.musp button small{display:block;color:#8a5a60;font-size:13px}
+.musp button[aria-pressed=true]{background:rgba(168,22,46,.08)}
+.musp .eq{flex:none;width:18px;height:18px;display:flex;align-items:flex-end;gap:2px}
+.musp .eq i{width:4px;height:30%;background:var(--wax);border-radius:2px}
+.musp button[aria-pressed=true] .eq i{animation:eq .9s ease-in-out infinite alternate}
+.musp .eq i:nth-child(2){animation-delay:-.3s}.musp .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{to{height:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="petals"></canvas>
+<button class="snd mus" id="mus" type="button" aria-label="Choisir la musique" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+<div class="musp" id="musP" hidden><p>Choisis notre musique</p><div id="musL"></div></div>
 <button class="snd" id="snd" type="button" aria-label="Couper ou remettre la musique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
 
 <!-- SCÈNE 1 · l'enveloppe -->
@@ -62,6 +76,7 @@ p{margin:0}
 .seal:focus-visible{outline:3px solid var(--gold);outline-offset:6px;border-radius:50%}
 .pulse{position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(226,192,127,.6);animation:ring 1.8s ease-out infinite}
 @keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
+#forTxt,#env{opacity:0}
 .tap{color:var(--ink3);font-size:var(--fs-s);letter-spacing:.04em}
 </style>
 <style>
@@ -218,7 +233,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
 <section class="scene" id="s4">
   <div class="wrapS">
     <p class="k1" id="k1">Joyeux anniversaire</p>
-    <p class="script name" id="name">Mathilde</p>
+    <p class="script name" id="name">mon cœur</p>
     <p class="lead" id="lead">Quelque chose se prépare… Des indices vont arriver, un par un, jusqu'au jour J.</p>
     <div class="cd" id="cd">
       <div><span class="n t-subtle-number" id="d">00</span><small>jours</small></div>
@@ -350,7 +365,39 @@ function stopMusic() { clearTimeout(musicTimer); musicTimer = null; }
 $("snd").addEventListener("click", () => {
   musicOn = !musicOn; $("snd").classList.toggle("off", !musicOn);
   if (master) master.gain.setTargetAtTime(musicOn ? .9 : 0, AC.currentTime, .08);
+  song.muted = !musicOn;
 });
+/* --- musiques perso --- */
+const song = new Audio(); song.loop = true; song.preload = "none";
+let TRACKS = [{id: "box", t: "Notre boîte à musique", a: "rien que pour toi"}], curTrack = "box", musicStarted = false;
+try { curTrack = localStorage.getItem("pt-mus") || "box"; } catch (e) {}
+fetch("musiques.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).then(list => {
+  if (!Array.isArray(list) || !list.length) return;
+  TRACKS = TRACKS.concat(list.map((x, i) => ({id: "m" + i + ":" + x.fichier, t: x.titre, a: x.artiste || "", src: x.fichier})));
+  if (!TRACKS.some(x => x.id === curTrack)) curTrack = "box";
+  renderTracks(); if (musicStarted) $("mus").style.display = "grid";
+}).catch(() => {});
+function renderTracks() {
+  $("musL").innerHTML = TRACKS.map(x => `<button type="button" data-id="${x.id.replace(/"/g, "&quot;")}" aria-pressed="${x.id === curTrack}"><span class="eq"><i></i><i></i><i></i></span><span>${x.t.replace(/</g, "&lt;")}<small>${x.a.replace(/</g, "&lt;")}</small></span></button>`).join("");
+}
+function startMusic() {
+  musicStarted = true; if (TRACKS.length > 1) $("mus").style.display = "grid";
+  const tr = TRACKS.find(x => x.id === curTrack) || TRACKS[0];
+  if (tr.src) { stopMusic(); song.src = tr.src; song.muted = !musicOn; song.play().catch(() => {}); }
+  else { song.pause(); playMusic(); }
+}
+$("mus").addEventListener("click", () => { const p = $("musP"); p.hidden = !p.hidden; $("mus").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) mo(p, {opacity: [0, 1], y: [-8, 0]}, {duration: .25}); });
+$("musL").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  curTrack = b.dataset.id; try { localStorage.setItem("pt-mus", curTrack); } catch (err) {}
+  audioOn(); renderTracks(); startMusic();
+  setTimeout(() => { $("musP").hidden = true; $("mus").setAttribute("aria-expanded", "false"); }, 350);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { song.pause(); AC && AC.suspend && AC.suspend(); }
+  else { AC && AC.resume && AC.resume(); if (musicStarted && song.src && (TRACKS.find(x => x.id === curTrack) || {}).src) song.play().catch(() => {}); }
+});
+document.addEventListener("click", e => { if (!$("musP").hidden && !e.target.closest("#musP,#mus")) { $("musP").hidden = true; $("mus").setAttribute("aria-expanded", "false"); } });
 
 /* ===================== PÉTALES ===================== */
 const pc = $("petals"), px = pc.getContext("2d");
@@ -443,9 +490,8 @@ $("seal").addEventListener("click", async () => {
   mo($("forTxt"), {opacity: 0, y: -12}, {duration: .35});
   await wait(250);
   SFX.paper();
-  await mo($("flap"), {rotateX: [0, 90]}, {duration: .4, ease: [.65, 0, 1, 1]});
-  $("flap").style.zIndex = "1";
-  await mo($("flap"), {rotateX: [90, 180]}, {duration: .4, ease: [0, 0, .35, 1]});
+  setTimeout(() => { $("flap").style.zIndex = "1"; }, 380);
+  await mo($("flap"), {rotateX: [0, 180]}, {duration: .76, ease: [.45, 0, .25, 1]});
   SFX.chime();
   await mo($("mini"), {y: [0, -150]}, {duration: .7, ease: EASE});
   mo($("env"), {y: [0, 400], opacity: [1, 0]}, {duration: .7, ease: [.5, 0, .75, 0]});
@@ -503,7 +549,7 @@ async function tryLogin() {
 
 /* ===================== SCÈNE 3 ===================== */
 async function constellation(fast) {
-  playMusic();
+  startMusic();
   const svg = $("cst"), pts = [];
   for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2; pts.push([16 * Math.sin(t) ** 3 * .95, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .95]); }
   const d = "M" + pts.map(p => p.map(v => v.toFixed(2)).join(" ")).join(" L") + " Z";
@@ -525,6 +571,7 @@ async function constellation(fast) {
   burst(160);
   mo($("s3"), {scale: [1, 1.15], opacity: [1, 0]}, {duration: .8, ease: [.6, 0, .4, 1]});
   await wait(500);
+  prepSecret();
   await scene("s4");
   openSecret();
 }
@@ -639,36 +686,24 @@ function toast(t) {
 /* --- reconnaissance de l'objet (IA dans le téléphone) --- */
 const TJS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 const MID = "Xenova/mobileclip_s0";
-let aiP = null, AI = {}, onProg = null;
-function loadAI() {
-  if (aiP) return aiP;
-  aiP = (async () => {
-    const [T, te] = await Promise.all([import(TJS), fetch("te.json").then(r => { if (!r.ok) throw new Error("te"); return r.json(); })]);
-    T.env.allowLocalModels = false;
-    const prog = {};
-    const cb = x => { if (x && x.status === "progress" && x.total) { prog[x.file] = [x.loaded, x.total]; const a = Object.values(prog);
-      onProg && onProg(a.reduce((s, v) => s + v[0], 0) / a.reduce((s, v) => s + v[1], 0)); } };
-    AI.T = T; AI.te = te;
-    AI.proc = await T.AutoProcessor.from_pretrained(MID);
-    AI.vis = await T.CLIPVisionModelWithProjection.from_pretrained(MID, {dtype: "fp16", device: "wasm", progress_callback: cb});
-  })();
-  aiP.catch(() => { aiP = null; });
-  return aiP;
+let W = null, wid = 0, aiReady = false, onProg = null;
+const wq = new Map();
+function worker() {
+  if (W) return W;
+  W = new Worker("ai-worker.js", {type: "module"});
+  W.onmessage = e => { const d = e.data; if (d.t === "prog") { onProg && onProg(d.p); return; }
+    const q = wq.get(d.id); if (!q) return; wq.delete(d.id); d.err ? q[1](new Error(d.err)) : q[0](d); };
+  W.onerror = () => { for (const [, q] of wq) q[1](new Error("worker")); wq.clear(); W = null; };
+  return W;
 }
+function call(msg) { return new Promise((res, rej) => { const id = ++wid; wq.set(id, [res, rej]); worker().postMessage({...msg, id}); }); }
+function loadAI() { return call({t: "load"}).then(() => { aiReady = true; }); }
 async function recognize(blob, k) {
-  await loadAI();
-  const img = await AI.T.RawImage.fromBlob(blob);
-  const {image_embeds} = await AI.vis(await AI.proc(img));
-  const v = image_embeds.normalize().tolist()[0];
-  const lg = AI.te.map(([c, e]) => [c, 100 * e.reduce((s, x, i) => s + x * v[i], 0)]);
-  const mx = Math.max(...lg.map(x => x[1])), ex = lg.map(([c, l]) => [c, Math.exp(l - mx)]), sum = ex.reduce((s, x) => s + x[1], 0);
-  const pr = ex.map(([c, e]) => [c, e / sum]).sort((a, b) => b[1] - a[1]);
-  const pk = (pr.find(x => x[0] === k) || [0, 0])[1];
-  if (DEBUG) console.log("[reco]", k, pr.slice(0, 4).map(x => x[0] + ":" + x[1].toFixed(2)).join(" "));
-  return pr[0][0] === k || pk >= .2;
+  const d = await call({t: "run", blob, k}); aiReady = true;
+  if (DEBUG) console.log("[reco]", k, d.top);
+  return d.match;
 }
-
-if (DEBUG) window.__t = {loadAI, recognize, AI};
+if (DEBUG) window.__t = {loadAI, recognize};
 /* --- feuille photo --- */
 let curK = -1, tries = 0, camBusy = false;
 const STAT = t => { $("stat").textContent = t; };
@@ -708,7 +743,7 @@ $("camIn").addEventListener("change", async () => {
   if (ANY.has(k)) { STAT("Magnifique…"); await wait(1400); ok = true; }
   else {
     onProg = p => STAT(`J'ouvre grand les yeux… ${Math.min(99, Math.round(p * 100))} %`);
-    STAT(aiP && AI.vis ? LOOK[tries % 3] : "J'ouvre grand les yeux…");
+    STAT(aiReady ? LOOK[tries % 3] : "J'ouvre grand les yeux…");
     try { const t0 = Date.now(); ok = await recognize(pic.blob, k); onProg = null; STAT(LOOK[tries % 3]); const dt = Date.now() - t0; if (dt < 1500) await wait(1500 - dt); }
     catch (e) { onProg = null; $("shot").classList.remove("scan"); STAT("Je n'arrive pas à me connecter… vérifie ta connexion et réessaie."); $("camLbl").textContent = "Réessayer"; camBusy = false; if (DEBUG) console.error(e); return; }
   }
@@ -727,14 +762,19 @@ $("camIn").addEventListener("change", async () => {
   camBusy = false;
 });
 
-let opened = false;
+let opened = false, prepped = false;
+function prepSecret() {
+  if (prepped) return; prepped = true;
+  renderPols(); tick();
+  const hide = [$("k1"), $("lead"), $("next"), ...$("cd").children, document.querySelector(".sec"), $("album"), document.querySelector(".foot"), ...$("pols").children];
+  hide.forEach(x => x.style.opacity = "0");
+  $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
+}
 async function openSecret() {
   if (opened) return; opened = true;
-  renderPols(); tick(); setInterval(tick, 1000);
+  prepSecret(); setInterval(tick, 1000);
   poll(); schedulePoll();
-  const hide = [$("k1"), $("lead"), $("next"), ...$("cd").children, document.querySelector(".sec"), $("album"), document.querySelector(".foot")];
-  hide.forEach(x => x.style.opacity = "0");
-  const pols = [...$("pols").children]; pols.forEach(x => x.style.opacity = "0");
+  const pols = [...$("pols").children];
   await mo($("k1"), {opacity: [0, 1], y: [10, 0]}, {duration: .6, ease: EASE});
   if (RM || !M) $("name").style.clipPath = "none"; else await mo($("name"), {clipPath: ["inset(-20% 100% -40% 0%)", "inset(-20% 0% -40% 0%)"]}, {duration: 1.6, ease: "easeInOut"});
   mo($("lead"), {opacity: [0, 1], y: [10, 0]}, {duration: .6, ease: EASE});
@@ -747,16 +787,16 @@ async function openSecret() {
   for (const p of [...$("pols").children]) if (p.dataset.state === "got") { await wait(180); p.classList.add("got"); SFX.twinkle(+p.dataset.k); }
   const ready = $("pols").querySelector(".ready");
   if (ready) { SFX.stamp(); const r = +ready.dataset.r || 0; mo(ready, {rotate: [r, r - 5, r + 5, r - 2, r], scale: [1, 1.12, 1]}, {duration: .8, delay: .3}); }
-  if (deferredInstall) $("inst").hidden = false;
+  if (deferredInstall && !STANDALONE) $("inst").hidden = false;
   mo([$("album"), document.querySelector(".foot")], {opacity: [0, 1], y: [16, 0]}, {duration: .6, delay: .4});
   /* prépare l'IA en avance, en silence */
-  setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) loadAI().catch(() => {}); }, 6000);
+  setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) loadAI().catch(() => {}); }, 9000);
 }
 }
 </script>
 <script>
 (() => {
-  const V = "20261208214223";
+  const V = "20261208215052";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
