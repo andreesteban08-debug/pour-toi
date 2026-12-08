@@ -1,1 +1,6 @@
-[]
+[
+  {"titre": "Flower In A Hurricane", "artiste": "feat. Tame Impala, SZA, King Gizzard & The Lizard Wizard", "fichier": "musiques/m1.m4a"},
+  {"titre": "Boussole", "artiste": "Rsko feat. Josman", "fichier": "musiques/m2.m4a"},
+  {"titre": "PANORAMA", "artiste": "Josman", "fichier": "musiques/m3.m4a"},
+  {"titre": "DA WIZARD", "artiste": "Travis Scott", "fichier": "musiques/m4.m4a"}
+]
