@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Pour toi</title>
+<title>Ouvre-moi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Bodoni+Moda:opsz,wght@6..96,500&family=Work+Sans:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -92,9 +92,9 @@ p{margin:0}
 </style>
 <section class="scene" id="s0">
   <img class="g-ico" id="gIco" src="icon-192.png" alt="">
-  <p class="script for g-in">Pour toi</p>
+  <p class="script for g-in">Ouvre-moi</p>
   <p class="g-txt g-in" id="g0">Une lettre t'attend…<br>Installe-la sur ton téléphone pour l'ouvrir.</p>
-  <p class="g-txt" id="gOk" hidden>C'est installé&nbsp;♥<br>Ouvre <b>« Pour toi »</b> depuis ton écran d'accueil.</p>
+  <p class="g-txt" id="gOk" hidden>C'est installé&nbsp;♥<br>Touche <b>« Ouvre-moi »</b> sur ton écran d'accueil.</p>
   <button class="go g-in" id="gBtn" type="button" disabled>Un instant…</button>
   <p class="g-help" id="gHelp" hidden><span id="gHelpTxt"></span></p>
   <button class="ghost g-in" id="gSkip" type="button">Plus tard, l'ouvrir ici</button>
@@ -229,6 +229,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .album .script{display:block;font-size:clamp(38px,10vw,48px);color:var(--paper);margin-bottom:8px}
 .album .lock{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(226,192,127,.12);color:var(--gold);margin-bottom:8px}
 .foot{margin:40px 0 8px;color:var(--ink3);font-size:var(--fs-s)}
+.replay{margin:0 auto 24px;display:block;color:var(--gold)}
 </style>
 <section class="scene" id="s4">
   <div class="wrapS">
@@ -252,6 +253,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
     </div>
     <button class="inst" id="inst" type="button" hidden>Installer sur mon téléphone</button>
     <p class="foot">Reviens ici après chaque indice.</p>
+    <button class="ghost replay" id="replay" type="button">↺ Revivre la lettre depuis le début</button>
   </div>
 </section>
 
@@ -470,7 +472,7 @@ $("inst").addEventListener("click", async () => { if (!deferredInstall) return; 
 if (location.hash === "#reset-indices") { try { localStorage.removeItem("secret-mtl-st"); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
 addEventListener("hashchange", () => { if (location.hash === "#reset") { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = ""; location.reload(); } });
 let remembered = false;
-try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } remembered = localStorage.getItem(KEY) === "1"; } catch (e) {}
+try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } remembered = localStorage.getItem(KEY) === "1"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
 function intro() {
   $("s1").classList.add("on");
   mo($("forTxt"), {opacity: [0, 1], y: [16, 0]}, {duration: .9, ease: EASE});
@@ -762,6 +764,12 @@ $("camIn").addEventListener("change", async () => {
   camBusy = false;
 });
 
+$("replay").addEventListener("click", async () => {
+  try { sessionStorage.setItem("pt-replay", "1"); } catch (e) {}
+  stopMusic(); song.pause();
+  await mo(document.body, {opacity: [1, 0]}, {duration: .5});
+  location.reload();
+});
 let opened = false, prepped = false;
 function prepSecret() {
   if (prepped) return; prepped = true;
@@ -796,7 +804,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208215052";
+  const V = "20261208215717";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {

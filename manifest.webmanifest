@@ -1,6 +1,6 @@
 {
-  "name": "Pour toi",
-  "short_name": "Pour toi",
+  "name": "Ouvre-moi",
+  "short_name": "Ouvre-moi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
