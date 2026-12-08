@@ -754,6 +754,23 @@ async function openSecret() {
 }
 }
 </script>
-<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>
+(() => {
+  const V = "20261208214223";
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
+  async function check() {
+    try {
+      const r = await fetch("version.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) return;
+      const {v} = await r.json();
+      if (v && v > V && sessionStorage.getItem("pt-reload") !== v) {
+        sessionStorage.setItem("pt-reload", v);
+        if ("caches" in window) for (const k of await caches.keys()) if (k.startsWith("pour-toi")) await caches.delete(k);
+        location.reload();
+      }
+    } catch (e) {}
+  }
+  check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
+</script>
 </body>
 </html>
