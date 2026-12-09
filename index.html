@@ -320,7 +320,7 @@ const KEY = "secret-mtl-ok";
 const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents/deblocages.json";
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
-const A_U = ["a7b7dfe37f55a6cce1729727603d9ff58898359f297de343c1f616c54efc31fb", "73220f9f91256119dc47f16d42770679bef1953d48d4452c8f573893db762fc6"], A_P = ["fa705a7e7b672e5a4efddfc032c47c9c4c12eab620660fcb805efbce9daaad0f", "bfa08f5a867a1f1b2975722cc66ec82d7a8f42e9df3bbc2b566bdb40c24cf10c"];
+const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"];
 const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRB0AxdYHkgZAHBUAwEGUHBGDWkXLqzcAkwYWRAZSk0GE0APSVsVU08fE0McRFdHSDJZUnZIf1dBBRoHUAFKD1ZcBw4bEUUPDQMFSgUUHFsDSEAXNzJZUg8ZTFEXUE9XNkwEXhJBBQFVAUwJDQgVHgAbUkALRF5ZBRtZUlkLDVBHBRwGFw2pjRJRDwEBAQ0OSBJDBRYUFUhKSEYVHwEQUlkPQ0dQSgwdG05KXV1AGE8ZFw0ZQltHSp/q6qJIARIXDAYbUBdKD35QSh0QAVkPDQ0VPhpVHkhKSfGcCQAABF8DX1NGShwAAA0aQVNWD0FXDw==";
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -514,7 +514,7 @@ if (location.hash === "#reset-indices") { try { localStorage.removeItem("secret-
 addEventListener("hashchange", () => { if (location.hash === "#reset") { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = ""; location.reload(); } });
 let remembered = false;
 var ADMIN = false;
-try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a"; ADMIN = kv === "a"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
+try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a2"; ADMIN = kv === "a2"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
 function intro() {
   $("s1").classList.add("on");
   mo($("forTxt"), {opacity: [0, 1], y: [16, 0]}, {duration: .9, ease: EASE});
@@ -583,7 +583,7 @@ async function tryLogin() {
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
     $("p").value = ""; busy = false; return;
   }
-  try { localStorage.setItem(KEY, ADMIN ? "a" : "1"); } catch (e) {}
+  try { localStorage.setItem(KEY, ADMIN ? "a2" : "1"); } catch (e) {}
   document.activeElement && document.activeElement.blur();
   $("err").textContent = "";
   SFX.chime();
@@ -945,7 +945,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261208225433";
+  const V = "20261209095205";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {

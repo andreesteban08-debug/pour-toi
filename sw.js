@@ -1,4 +1,4 @@
-const C = "pour-toi-20261208225433";
+const C = "pour-toi-20261209095205";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil((async () => {
