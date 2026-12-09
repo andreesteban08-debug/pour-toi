@@ -51,16 +51,16 @@ function heartPoint(rand) {
 const gauss = rand => { let u = 0; for (let i = 0; i < 3; i++) u += rand(); return u / 3 * 2 - 1; };
 const C = h => new THREE.Color(h);
 
-export async function play(canvas, opt = {}) {
+export function createWorld(canvas) {
   const small = Math.min(innerWidth, innerHeight) < 700;
   const N = small ? 9000 : 14000;
   const renderer = new THREE.WebGLRenderer({canvas, antialias: false, alpha: false, powerPreference: "high-performance"});
-  renderer.setClearColor(0x1c0613, 1);
+  renderer.setClearColor(0x25091a, 1);
   const PR = Math.min(devicePixelRatio || 1, 1.75);
   renderer.setPixelRatio(PR);
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(50, 1, .1, 300);
-  const resize = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   resize(); addEventListener("resize", resize);
 
   let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -75,9 +75,7 @@ export async function play(canvas, opt = {}) {
     A.aGal.push(Math.cos(ang) * r, gauss(rand) * .5 * (1 - r / 16), Math.sin(ang) * r);
     A.aRnd.push(rand(), rand(), rand(), rand());
     const gc = r < 2.2 ? C("#fff3d6") : r < 6 ? C("#ffb0c4").lerp(C("#e2c07f"), rand() * .5) : C("#ff5a85").lerp(C("#7b2d8e"), Math.min(1, (r - 6) / 8));
-    const dc = dust[i % dust.length].clone().multiplyScalar(.75);
-    /* aC1 = couleur poussière puis galaxie : on mélange selon la phase dans le shader via m2 → on stocke la galaxie, la poussière est proche */
-    const c1 = dc.lerp(gc, .55); A.aC1.push(c1.r, c1.g, c1.b);
+    const c1 = dust[i % dust.length].clone().multiplyScalar(.75).lerp(gc, .55); A.aC1.push(c1.r, c1.g, c1.b);
     const c2 = hearts[i % hearts.length]; A.aC2.push(c2.r, c2.g, c2.b);
   }
   const geo = new THREE.BufferGeometry();
@@ -86,8 +84,6 @@ export async function play(canvas, opt = {}) {
   const U = {uT: {value: 0}, uM1: {value: 0}, uM2: {value: 0}, uBeat: {value: 0}, uPR: {value: PR}, uAlpha: {value: 0}, uSpin: {value: 0}, uScale: {value: small ? 95 : 90}};
   const mat = new THREE.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG, uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending});
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
-
-  /* étoiles lointaines */
   const sg = new THREE.BufferGeometry(), sp = [];
   for (let i = 0; i < 1400; i++) { let u = rand() * 2 - 1, th = rand() * 6.2832, rr = 60 + rand() * 40, s = Math.sqrt(1 - u * u); sp.push(s * Math.cos(th) * rr, u * rr, s * Math.sin(th) * rr); }
   sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
@@ -96,46 +92,66 @@ export async function play(canvas, opt = {}) {
 
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  /* état courant (lissé) */
+  const st = {m1: 0, m2: 0, alpha: 0, star: 0, cx: 0, cy: 0, cz: 40, ly: 0, roll: 0, rot: 0};
+  let mode = "dust", tt = 0, pt = 0, spin = 0, last = performance.now(), acc = 0, play = null;
   const beatAt = [4.0, 4.42, 5.3, 5.72];
-  let fired = new Set(), t0 = performance.now(), last = t0, raf = 0;
-  const T_END = 9.2;
-  const on = (name, at, fn) => { if (!fired.has(name) && tt >= at) { fired.add(name); fn && fn(); } };
-  let tt = 0;
-  return new Promise(resolve => {
-    const done = () => { cancelAnimationFrame(raf); removeEventListener("resize", resize); setTimeout(() => { geo.dispose(); mat.dispose(); sg.dispose(); renderer.dispose(); }, 600); resolve(); };
-    const frame = now => {
-      const dt = Math.min(.05, (now - last) / 1000); last = now; tt += dt;
-      if (opt.shouldSkip && opt.shouldSkip()) return done();
-      U.uT.value = tt;
-      U.uAlpha.value = ease(seg(tt, 0, 1.4)) * (1 - seg(tt, 8.6, 9.2));
-      stars.material.opacity = .8 * ease(seg(tt, 0, 2)) * (1 - seg(tt, 8.4, 9));
-      U.uM1.value = seg(tt, 1.6, 3.6);
-      U.uM2.value = seg(tt, 6.1, 8.0);
-      /* battements */
-      let b = 0; for (const bt of beatAt) { const x = tt - bt; if (x > 0 && x < .45) b = Math.max(b, Math.exp(-x * 9) * (1 - Math.exp(-x * 60))); }
-      U.uBeat.value = b * (1 - seg(tt, 6.1, 6.6));
-      beatAt.forEach((bt, i) => on("b" + i, bt, () => opt.onBeat && opt.onBeat(i)));
-      on("formed", 3.4, opt.onFormed);
-      on("text", 4.6, opt.onText);
-      on("burst", 6.1, opt.onBurst);
-      on("dive", 8.1, opt.onDive);
-      /* rotation et galaxie */
-      const rotY = tt * .35 + ease(seg(tt, 1.6, 3.6)) * .4;
-      pts.rotation.y = rotY * (1 - seg(tt, 6.1, 6.8)) + (1 - (1 - seg(tt, 6.1, 6.8))) * rotY;
-      U.uSpin.value = Math.max(0, tt - 6.1) * (1.4 - Math.min(1, (tt - 6.1) / 3) * .8);
-      stars.rotation.y = tt * .02;
-      /* caméra */
-      const zEnd = cam.aspect < .8 ? 27 : 19, zIn = zEnd + 16 - 16 * ease(seg(tt, 0, 3.6));
-      const lift = ease(seg(tt, 6.2, 8.1));
-      const dive = ease(seg(tt, 8.1, 9.2));
-      const z = zIn * (1 - lift) + 9 * lift;
-      cam.position.set(Math.sin(tt * .3) * .6 * (1 - lift), 11 * lift - 10.5 * dive, z * (1 - dive) + .6 * dive);
-      cam.lookAt(0, -(cam.aspect < .8 ? 2.4 : 1.1) * (1 - lift), 0);
-      cam.rotation.z += lift * .25 + dive * .8;
-      renderer.render(scene, cam);
-      if (tt >= T_END) return done();
-      raf = requestAnimationFrame(frame);
-    };
+
+  function ambient(dt) {
+    const k = 1 - Math.exp(-dt * 1.6);
+    const g = mode === "galaxy";
+    const tgt = g ? {m1: 1, m2: 1, alpha: .5, star: .7, cx: 0, cy: 10, cz: 12, ly: 0, roll: .25}
+                  : {m1: 0, m2: 0, alpha: .62, star: .8, cx: Math.sin(tt * .1) * 2, cy: Math.sin(tt * .07) * 1.5, cz: 34, ly: 0, roll: 0};
+    for (const key in tgt) st[key] = lerp(st[key], tgt[key], k);
+    spin += dt * (g ? .1 : 0);
+    st.rot += dt * (g ? 0 : .03);
+    U.uBeat.value = 0;
+  }
+  function timeline(dt) {
+    pt += dt; const t = pt, o = play;
+    const fire = (name, at, fn) => { if (!o.fired.has(name) && t >= at) { o.fired.add(name); fn && fn(); } };
+    st.alpha = .62 + (1 - .62) * ease(seg(t, 0, 1.2));
+    st.star = .8;
+    st.m1 = seg(t, 1.6, 3.6); st.m2 = seg(t, 6.1, 8.0);
+    let b = 0; for (const bt of beatAt) { const x = t - bt; if (x > 0 && x < .45) b = Math.max(b, Math.exp(-x * 9) * (1 - Math.exp(-x * 60))); }
+    U.uBeat.value = b * (1 - seg(t, 6.1, 6.6));
+    beatAt.forEach((bt, i) => fire("b" + i, bt, () => o.onBeat && o.onBeat(i)));
+    fire("formed", 3.4, o.onFormed); fire("text", 4.6, o.onText); fire("burst", 6.1, o.onBurst); fire("dive", 8.1, o.onDive);
+    st.rot += dt * (.35 + (t > 1.6 && t < 3.6 ? .2 : 0)) * (1 - seg(t, 6.1, 6.8));
+    if (t > 6.1) spin += dt * (1.4 - Math.min(1, (t - 6.1) / 3) * .8);
+    const zEnd = cam.aspect < .8 ? 27 : 19, k0 = 1 - Math.exp(-dt * 2.5);
+    const zIn = zEnd + (34 - zEnd) * (1 - ease(seg(t, 0, 3.6)));
+    const lift = ease(seg(t, 6.2, 8.1)), dive = ease(seg(t, 8.1, 9.2));
+    st.cx = lerp(st.cx, Math.sin(t * .3) * .6 * (1 - lift), k0);
+    st.cy = lerp(st.cy, 0, k0) * (1 - lift) + (11 * lift - 10.5 * dive) * lift;
+    st.cz = (zIn * (1 - lift) + 9 * lift) * (1 - dive) + .6 * dive;
+    st.ly = -(cam.aspect < .8 ? 2.4 : 1.1) * (1 - lift) * ease(seg(t, .5, 3));
+    st.roll = lift * .25 + dive * .8;
+    if (t >= 9.2 || (o.shouldSkip && o.shouldSkip())) { const r = o.resolve; play = null; mode = "galaxy"; if (o.shouldSkip && o.shouldSkip()) snapGalaxy(); r(); }
+  }
+  function snapGalaxy() { Object.assign(st, {m1: 1, m2: 1, alpha: .5, star: .7, cx: 0, cy: 10, cz: 12, ly: 0, roll: .25}); }
+  let raf = 0, alive = true;
+  const frame = now => {
+    if (!alive) return;
     raf = requestAnimationFrame(frame);
-  });
+    const dtRaw = Math.min(.05, (now - last) / 1000); last = now;
+    if (document.hidden) return;
+    /* hors animation : 30 images/s suffisent */
+    acc += dtRaw; if (!play && acc < 1 / 31) return;
+    const dt = play ? dtRaw : acc; acc = 0;
+    tt += dt;
+    if (play) timeline(dt); else ambient(dt);
+    U.uT.value = tt; U.uM1.value = st.m1; U.uM2.value = st.m2; U.uAlpha.value = st.alpha; U.uSpin.value = spin;
+    stars.material.opacity = st.star; stars.rotation.y = tt * .02;
+    pts.rotation.y = st.rot;
+    cam.position.set(st.cx, st.cy, st.cz); cam.lookAt(0, st.ly, 0); cam.rotation.z += st.roll;
+    renderer.render(scene, cam);
+  };
+  raf = requestAnimationFrame(frame);
+  return {
+    play(opt = {}) { return new Promise(resolve => { pt = 0; mode = "play"; play = Object.assign({fired: new Set(), resolve}, opt); }); },
+    toGalaxy(instant) { play = null; mode = "galaxy"; if (instant) snapGalaxy(); },
+    stop() { alive = false; cancelAnimationFrame(raf); }
+  };
 }
