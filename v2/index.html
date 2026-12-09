@@ -25,13 +25,15 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:400 var(--fs-b)/1.5 "Work Sans",system-ui,sans-serif;overflow:hidden;background:var(--night) radial-gradient(100% 70% at 50% 35%,var(--night2),var(--night) 72%)}
+body{margin:0;color:var(--ink);font:400 var(--fs-b)/1.5 "Work Sans",system-ui,sans-serif;overflow:hidden;background:#25091a}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .script{font-family:"Pinyon Script",cursive;font-weight:400;line-height:1}
 p{margin:0}
 .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));text-align:center;visibility:hidden;opacity:0;z-index:3}
 .scene.on{visibility:visible;opacity:1}
 #petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.6s ease}
+#world.on{opacity:1}
 .snd{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(226,192,127,.35);background:rgba(37,9,26,.5);color:var(--gold);display:none;place-items:center;cursor:pointer}
 .snd svg{width:20px;height:20px}
 .snd.off .w{display:none}
@@ -51,6 +53,7 @@ p{margin:0}
 </style>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <canvas id="petals"></canvas>
 <button class="snd mus" id="mus" type="button" aria-label="Choisir la musique" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
 <div class="musp" id="musP" hidden><p>Choisis notre musique</p><div id="musL"></div></div>
@@ -160,8 +163,6 @@ p{margin:0}
 .cst-line{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .cst-glow{fill:none;stroke:rgba(226,192,127,.25);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .cst-star{fill:#fff}
-#gl{display:none}
-#s3.gl #gl{display:block;position:fixed;inset:0;width:100%;height:100%}
 #s3.gl svg{display:none}
 #s3.gl .ini{position:fixed;left:0;right:0;top:70%;margin:0;text-align:center;z-index:2}
 #s3.gl .cap{position:fixed;left:0;right:0;top:calc(70% + clamp(70px,20vw,104px));margin:0;text-align:center;z-index:2}
@@ -174,7 +175,6 @@ p{margin:0}
 </style>
 <section class="scene" id="s3">
   <svg id="cst" viewBox="-20 -18 40 36" aria-hidden="true"></svg>
-  <canvas id="gl" aria-hidden="true"></canvas>
   <p class="script ini" id="ini">E + M</p>
   <p class="cap" id="cap">Tu as ouvert la lettre…</p>
 </section>
@@ -466,6 +466,9 @@ document.addEventListener("click", e => { if (!$("musP").hidden && !e.target.clo
 
 /* ===================== PÉTALES ===================== */
 const pc = $("petals"), px = pc.getContext("2d");
+let WORLD = null;
+const load3d = () => window.__h3d || (window.__h3d = import("./heart3d.js"));
+if (!RM && !QS.has("svg")) load3d().then(m => { WORLD = m.createWorld($("world")); requestAnimationFrame(() => $("world").classList.add("on")); }).catch(e => { if (DEBUG) console.error(e); });
 let PW, PH, DPR = Math.min(1.25, devicePixelRatio || 1);
 const petals = [];
 function sizeP() { PW = pc.width = innerWidth * DPR; PH = pc.height = innerHeight * DPR; }
@@ -488,7 +491,7 @@ function drawPetal(p) {
   for (let i = petals.length - 1; i >= 0; i--) {
     const p = petals[i];
     if (p.burst) { p.vy += .35 * DPR; p.vx *= .985; p.vy *= .985; p.a = (p.a ?? 1) - .004; if (p.a <= 0 || p.y > PH + 40) { petals.splice(i, 1); continue; } }
-    else { p.vx += Math.sin(p.f) * .01 * DPR; if (p.y > PH + 30) Object.assign(p, petal(false), {y: -20 * DPR}); }
+    else { if (WORLD) { petals.splice(i, 1); continue; } p.vx += Math.sin(p.f) * .01 * DPR; if (p.y > PH + 30) Object.assign(p, petal(false), {y: -20 * DPR}); }
     p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .05; drawPetal(p);
   }
   if (!RM) requestAnimationFrame(loop);
@@ -546,8 +549,8 @@ function intro() {
 }
 if (MOBILE && !STANDALONE && !QS.has("ici")) startGate(); else intro();
 let opening = false, skipReq = false;
-const load3d = () => window.__h3d || (window.__h3d = import("./heart3d.js"));
 async function skipToSecret() {
+  if (WORLD) WORLD.toGalaxy(true);
   audioOn(); $("snd").style.display = "grid"; startMusic(); $("skip").hidden = true;
   prepSecret(); await scene("s4"); openSecret();
 }
@@ -557,7 +560,7 @@ $("skip").addEventListener("click", () => {
 });
 $("seal").addEventListener("click", async () => {
   if (opening) return; opening = true;
-  audioOn(); SFX.crack(); if (!RM) load3d().catch(() => {});
+  audioOn(); SFX.crack();
   $("seal").querySelector(".pulse").remove();
   const [l, r] = $("seal").querySelectorAll(".hf");
   mo(l, {x: [0, -70], y: [0, 120], rotate: [0, -60], opacity: [1, 0]}, {duration: .9, ease: [.5, 0, .75, 0]});
@@ -631,12 +634,12 @@ async function tryLogin() {
 async function constellation(fast) {
   startMusic();
   if (SEEN) $("skip").hidden = false;
-  if (!RM && !QS.has("svg")) {
+  if (!WORLD && !RM && !QS.has("svg")) { try { await Promise.race([load3d(), wait(4000)]); await wait(50); } catch (e) {} }
+  if (WORLD) {
     try {
-      const G = await load3d();
       $("s3").classList.add("gl");
       const ini = $("ini"), cap = $("cap");
-      await G.play($("gl"), {
+      await WORLD.play({
         shouldSkip: () => skipReq,
         onBeat: i => SFX.beat(i),
         onFormed: () => SFX.chime(),
@@ -1001,7 +1004,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261209220235";
+  const V = "20261209220842";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
