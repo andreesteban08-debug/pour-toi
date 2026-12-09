@@ -24,13 +24,14 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:400 var(--fs-b)/1.5 "Work Sans",system-ui,sans-serif;overflow:hidden;background:var(--night) radial-gradient(100% 70% at 50% 35%,var(--night2),var(--night) 72%)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{margin:0;color:var(--ink);font:400 var(--fs-b)/1.5 "Work Sans",system-ui,sans-serif;overflow:hidden;background:#25091a}
 .script{font-family:"Pinyon Script",cursive;font-weight:400;line-height:1}
 p{margin:0}
 .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));text-align:center;visibility:hidden;opacity:0;z-index:3}
 .scene.on{visibility:visible;opacity:1}
 #petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.6s ease}
+#world.on{opacity:1}
 .snd{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:12;width:44px;height:44px;border-radius:50%;border:1px solid rgba(226,192,127,.35);background:rgba(37,9,26,.5);color:var(--gold);display:none;place-items:center;cursor:pointer}
 .snd svg{width:20px;height:20px}
 .snd.off .w{display:none}
@@ -50,6 +51,7 @@ p{margin:0}
 </style>
 </head>
 <body>
+<canvas id="world" aria-hidden="true"></canvas>
 <canvas id="petals"></canvas>
 <button class="snd mus" id="mus" type="button" aria-label="Choisir la musique" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
 <div class="musp" id="musP" hidden><p>Choisis notre musique</p><div id="musL"></div></div>
@@ -159,6 +161,12 @@ p{margin:0}
 .cst-line{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .cst-glow{fill:none;stroke:rgba(226,192,127,.25);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .cst-star{fill:#fff}
+#s3.gl svg{display:none}
+#s3.gl .ini{position:fixed;left:0;right:0;top:70%;margin:0;text-align:center;z-index:2}
+#s3.gl .cap{position:fixed;left:0;right:0;top:calc(70% + clamp(70px,20vw,104px));margin:0;text-align:center;z-index:2}
+#glFlash{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0%,#ffe3ea 28%,#f6b8c4 52%,rgba(37,9,26,0) 80%)}
+.skip{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:21;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(226,192,127,.45);background:rgba(37,9,26,.55);color:var(--gold);font:600 14px/1 "Work Sans",sans-serif;letter-spacing:.04em;cursor:pointer}
+.skip[hidden]{display:none}
 .cst-halo{fill:rgba(255,255,255,.18)}
 .ini{margin-top:-8px;font-size:clamp(64px,19vw,96px);color:var(--paper);text-shadow:0 0 30px rgba(226,192,127,.55);opacity:0}
 .cap{margin-top:8px;color:var(--ink2);font-family:"Caveat",cursive;font-size:24px;opacity:0}
@@ -306,6 +314,8 @@ label.al-add{display:grid;place-items:center;margin:12px auto 0;width:min(320px,
 <p class="toast" id="toast" role="status" hidden></p>
 <div class="alv" id="alv" hidden role="dialog" aria-modal="true" aria-label="Photo de l'album"><p class="alv-n" id="alvN"></p><button class="alv-x" id="alvX" type="button" aria-label="Fermer">×</button><img id="alvImg" alt=""><div class="alv-bar"><button type="button" id="alvPrev" aria-label="Photo précédente">‹</button><a id="alvSave" href="#">Enregistrer</a><button type="button" id="alvDel">Supprimer</button><button type="button" id="alvNext" aria-label="Photo suivante">›</button></div></div>
 <div class="adm" id="adm" hidden><button class="adm-b" id="admBtn" type="button">Coulisses</button><div class="adm-p" id="admP" hidden><p class="adm-t">Mode test · rien n'est envoyé à son téléphone</p><p id="admNow"></p><div class="adm-d" id="admDates"></div><button type="button" id="admUnlock">Valider l'indice en attente (sans photo)</button><button type="button" id="admClear">Effacer mes tests</button><button type="button" id="admOut">Quitter les coulisses</button></div></div>
+<div id="glFlash" aria-hidden="true"></div>
+<button class="skip" id="skip" type="button" hidden>Passer ›</button>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script>
@@ -386,7 +396,17 @@ const SFX = {
   chime() { if (!AC) return; const t = AC.currentTime; [1318.5, 1568, 2093].forEach((f, i) => bell(f, t + i * .09, 1.6, .08)); },
   wrong() { if (!AC) return; const t = AC.currentTime; bell(392, t, .9, .1); bell(370, t + .18, 1.1, .1); },
   twinkle(i) { if (!AC) return; bell([1046.5, 1174.7, 1318.5, 1568, 1760, 2093][i % 6], AC.currentTime, 1.4, .05); },
-  stamp() { if (!AC) return; const t = AC.currentTime; noise(t, .08, .35, 400); }
+  stamp() { if (!AC) return; const t = AC.currentTime; noise(t, .08, .35, 400); },
+  beat(i) { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), v = AC.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(i % 2 ? 72 : 92, t); o.frequency.exponentialRampToValueAtTime(38, t + .24);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(i % 2 ? .55 : .8, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + .38);
+    o.connect(v).connect(master); o.start(t); o.stop(t + .4); },
+  whoosh() { if (!AC) return; const t = AC.currentTime, d = 1.8, buf = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) { const x = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * x) ** 2; }
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = buf; f.type = "bandpass"; f.Q.value = .8;
+    f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(3200, t + d); v.gain.value = .5;
+    s.connect(f).connect(v).connect(master); s.start(t);
+    [523.25, 659.25, 783.99, 1046.5].forEach((fr, i) => bell(fr, t + .9 + i * .12, 2.4, .07)); }
 };
 /* Mélodie originale de boîte à musique (do majeur, 3/4) */
 const N = {G3:196,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5};
@@ -444,6 +464,9 @@ document.addEventListener("click", e => { if (!$("musP").hidden && !e.target.clo
 
 /* ===================== PÉTALES ===================== */
 const pc = $("petals"), px = pc.getContext("2d");
+let WORLD = null;
+const load3d = () => window.__h3d || (window.__h3d = import("./heart3d.js"));
+if (!RM && !QS.has("svg")) load3d().then(m => { WORLD = m.createWorld($("world")); requestAnimationFrame(() => $("world").classList.add("on")); }).catch(e => { if (DEBUG) console.error(e); });
 let PW, PH, DPR = Math.min(1.25, devicePixelRatio || 1);
 const petals = [];
 function sizeP() { PW = pc.width = innerWidth * DPR; PH = pc.height = innerHeight * DPR; }
@@ -466,7 +489,7 @@ function drawPetal(p) {
   for (let i = petals.length - 1; i >= 0; i--) {
     const p = petals[i];
     if (p.burst) { p.vy += .35 * DPR; p.vx *= .985; p.vy *= .985; p.a = (p.a ?? 1) - .004; if (p.a <= 0 || p.y > PH + 40) { petals.splice(i, 1); continue; } }
-    else { p.vx += Math.sin(p.f) * .01 * DPR; if (p.y > PH + 30) Object.assign(p, petal(false), {y: -20 * DPR}); }
+    else { if (WORLD) { petals.splice(i, 1); continue; } p.vx += Math.sin(p.f) * .01 * DPR; if (p.y > PH + 30) Object.assign(p, petal(false), {y: -20 * DPR}); }
     p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .05; drawPetal(p);
   }
   if (!RM) requestAnimationFrame(loop);
@@ -513,15 +536,26 @@ $("inst").addEventListener("click", async () => { if (!deferredInstall) return; 
 if (location.hash === "#reset-indices") { try { localStorage.removeItem("secret-mtl-st"); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
 addEventListener("hashchange", () => { if (location.hash === "#reset") { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = ""; location.reload(); } });
 let remembered = false;
-var ADMIN = false;
+var ADMIN = false, SEEN = false;
+try { SEEN = localStorage.getItem("pt-seen") === "1"; } catch (e) {}
 try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a2"; ADMIN = kv === "a2"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
 function intro() {
   $("s1").classList.add("on");
+  if (SEEN && remembered) $("skip").hidden = false;
   mo($("forTxt"), {opacity: [0, 1], y: [16, 0]}, {duration: .9, ease: EASE});
   mo($("env"), {opacity: [0, 1], y: [60, 0], rotate: [-6, 0]}, {type: "spring", stiffness: 90, damping: 13, delay: .2});
 }
 if (MOBILE && !STANDALONE && !QS.has("ici")) startGate(); else intro();
-let opening = false;
+let opening = false, skipReq = false;
+async function skipToSecret() {
+  if (WORLD) WORLD.toGalaxy(true);
+  audioOn(); $("snd").style.display = "grid"; startMusic(); $("skip").hidden = true;
+  prepSecret(); await scene("s4"); openSecret();
+}
+$("skip").addEventListener("click", () => {
+  skipReq = true; $("skip").hidden = true;
+  if (!opening) { opening = true; skipToSecret(); }
+});
 $("seal").addEventListener("click", async () => {
   if (opening) return; opening = true;
   audioOn(); SFX.crack();
@@ -597,6 +631,28 @@ async function tryLogin() {
 /* ===================== SCÈNE 3 ===================== */
 async function constellation(fast) {
   startMusic();
+  if (SEEN) $("skip").hidden = false;
+  if (!WORLD && !RM && !QS.has("svg")) { try { await Promise.race([load3d(), wait(4000)]); await wait(50); } catch (e) {} }
+  if (WORLD) {
+    try {
+      $("s3").classList.add("gl");
+      const ini = $("ini"), cap = $("cap");
+      await WORLD.play({
+        shouldSkip: () => skipReq,
+        onBeat: i => SFX.beat(i),
+        onFormed: () => SFX.chime(),
+        onText: () => { mo(ini, {opacity: [0, 1], scale: [.85, 1], filter: ["blur(8px)", "blur(0px)"]}, {duration: 1.1, ease: EASE}); setTimeout(() => mo(cap, {opacity: [0, 1], y: [8, 0]}, {duration: .6}), 700); },
+        onBurst: () => { SFX.whoosh(); mo([ini, cap], {opacity: 0, y: -10}, {duration: .8, delay: .6}); },
+        onDive: () => mo($("glFlash"), {opacity: [0, 1]}, {duration: 1, ease: [.5, 0, .9, .4]})
+      });
+      $("skip").hidden = true;
+      prepSecret();
+      await scene("s4");
+      mo($("glFlash"), {opacity: 0}, {duration: 1.2, ease: EASE});
+      openSecret();
+      return;
+    } catch (e) { if (DEBUG) console.error(e); $("s3").classList.remove("gl"); if (skipReq) { prepSecret(); await scene("s4"); return openSecret(); } }
+  }
   const svg = $("cst"), pts = [];
   for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2; pts.push([16 * Math.sin(t) ** 3 * .95, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .95]); }
   const d = "M" + pts.map(p => p.map(v => v.toFixed(2)).join(" ")).join(" L") + " Z";
@@ -921,6 +977,7 @@ function prepSecret() {
 }
 async function openSecret() {
   if (opened) return; opened = true;
+  $("skip").hidden = true; try { localStorage.setItem("pt-seen", "1"); } catch (e) {}
   prepSecret(); setInterval(tick, 1000);
   poll(); schedulePoll();
   const pols = [...$("pols").children];
@@ -945,7 +1002,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261209215651";
+  const V = "20261209230017";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
