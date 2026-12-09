@@ -130,7 +130,7 @@ export async function play(canvas, opt = {}) {
       const dive = ease(seg(tt, 8.1, 9.2));
       const z = zIn * (1 - lift) + 9 * lift;
       cam.position.set(Math.sin(tt * .3) * .6 * (1 - lift), 11 * lift - 10.5 * dive, z * (1 - dive) + .6 * dive);
-      cam.lookAt(0, -2.4 * (1 - lift), 0);
+      cam.lookAt(0, -(cam.aspect < .8 ? 2.4 : 1.1) * (1 - lift), 0);
       cam.rotation.z += lift * .25 + dive * .8;
       renderer.render(scene, cam);
       if (tt >= T_END) return done();
