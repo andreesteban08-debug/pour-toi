@@ -1,5 +1,7 @@
 /* Ouvre-moi — animation 3D d'ouverture : poussière d'étoiles → cœur qui bat → galaxie → plongée. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+/* couleurs telles quelles (sinon le fond WebGL sort plus sombre que le reste de la page) */
+THREE.ColorManagement.enabled = false;
 
 const VERT = `
 attribute vec3 aStart; attribute vec3 aHeart; attribute vec3 aGal; attribute vec4 aRnd; attribute vec3 aC1; attribute vec3 aC2;
@@ -31,7 +33,7 @@ void main(){
   vec2 c = gl_PointCoord - .5; float d = length(c);
   float a = smoothstep(.5, 0., d); a *= a;
   float core = smoothstep(.12, 0., d);
-  gl_FragColor = vec4(vC * (a + core * .9) * vA * 1.25, 1.);
+  gl_FragColor = vec4(vC * (a + core * .9) * vA * .9, 1.);
 }`;
 
 /* cœur 3D (surface de Taubin) : z vertical */
@@ -56,6 +58,7 @@ export function createWorld(canvas) {
   const N = small ? 9000 : 14000;
   const renderer = new THREE.WebGLRenderer({canvas, antialias: false, alpha: false, powerPreference: "high-performance"});
   renderer.setClearColor(0x25091a, 1);
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const PR = Math.min(devicePixelRatio || 1, 1.75);
   renderer.setPixelRatio(PR);
   const scene = new THREE.Scene();
