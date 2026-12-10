@@ -221,14 +221,23 @@ p{margin:0}
 .sheet-card .st{font-size:clamp(38px,11vw,48px);color:var(--wax)}
 .sheet-card .sd{margin-top:8px;font-family:"Caveat",cursive;font-size:21px;line-height:1.2}
 .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:#8a5a60;cursor:pointer}
-.shot{position:relative;width:min(260px,70vw);aspect-ratio:1;margin:18px auto 0;padding:8px 8px 34px;background:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transform:rotate(-2deg)}
-.shot::before{content:"";position:absolute;inset:8px 8px 34px;background:#2a1412 repeating-linear-gradient(45deg,#0000 0 10px,rgba(255,255,255,.03) 10px 20px)}
-.shot img{position:absolute;inset:8px 8px 34px;width:calc(100% - 16px);height:calc(100% - 42px);object-fit:cover;opacity:0}
+.shot{position:relative;width:min(260px,70vw);margin:18px auto 0;padding:8px 8px 34px;background:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transform:rotate(-2deg);transition:transform .3s}
+.shot-in{position:relative;aspect-ratio:1;overflow:hidden;background:#2a1412 repeating-linear-gradient(45deg,#0000 0 10px,rgba(255,255,255,.03) 10px 20px)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .shot.has img{opacity:1}
+.shot.edit{transform:none}
+.shot.edit img{display:none}
+.shot.edit .shot-in{cursor:grab;touch-action:none}
+.shot.edit .shot-in:active{cursor:grabbing}
 .shot.scan::after{content:"";position:absolute;left:8px;right:8px;height:3px;top:8px;background:linear-gradient(90deg,#0000,var(--gold),#0000);box-shadow:0 0 14px var(--gold);animation:scan 1.3s ease-in-out infinite alternate}
 @keyframes scan{to{top:calc(100% - 37px)}}
 .shot.ok{box-shadow:0 0 0 4px var(--gold),0 10px 24px -10px rgba(0,0,0,.45)}
 .shot.ko img{filter:saturate(.4) brightness(.8)}
+.sheet [hidden]{display:none!important}
+.frz{display:flex;align-items:center;gap:10px;width:min(240px,66vw);margin:14px auto 0;color:var(--wax);font:600 18px/1 "Work Sans",sans-serif}
+.frz input{flex:1;accent-color:var(--wax);min-height:32px}
+.alt{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.alt label{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(168,22,46,.35);color:var(--wax);font:600 14px/1 "Work Sans",sans-serif;cursor:pointer}
 .stat{min-height:52px;margin-top:14px;font-family:"Caveat",cursive;font-size:22px;line-height:1.2;color:var(--brown)}
 label.go{display:grid;place-items:center;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:31;translate:-50% 0;padding:12px 20px;border-radius:99px;background:#fffaf6;color:var(--wax);font:600 15px/1.2 "Work Sans",sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.5);white-space:nowrap}
@@ -306,9 +315,12 @@ label.al-add{display:grid;place-items:center;margin:12px auto 0;width:min(320px,
     <button class="x" id="sheetX" type="button" aria-label="Fermer">×</button>
     <p class="script st" id="sTitle">Montre-moi ton indice</p>
     <p class="sd" id="sd"></p>
-    <div class="shot" id="shot"><img id="shotImg" alt="Ta photo"></div>
+    <div class="shot" id="shot"><div class="shot-in" id="shotIn"><img id="shotImg" alt="Ta photo"></div></div>
+    <div class="frz" id="frZ" hidden><span aria-hidden="true">−</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></div>
     <p class="stat" id="stat" role="status" aria-live="polite"></p>
-    <label class="go"><span id="camLbl">Prendre la photo</span><input type="file" id="camIn" accept="image/*" capture="environment" hidden></label>
+    <label class="go" id="camGo"><span id="camLbl">Prendre la photo</span><input type="file" id="camIn" accept="image/*" capture="environment" hidden></label>
+    <button class="go" id="frOk" type="button" hidden>C'est parfait</button>
+    <div class="alt" id="alt" hidden><label>Reprendre la photo<input type="file" id="reCam" accept="image/*" capture="environment" hidden></label><label>Choisir dans ma galerie<input type="file" id="reGal" accept="image/*" hidden></label></div>
   </div>
 </div>
 <p class="toast" id="toast" role="status" hidden></p>
@@ -689,18 +701,23 @@ const IMGS = ["linear-gradient(160deg,#f6b8a8,#d2607a 55%,#3d1028)", "linear-gra
 const ANY = new Set([0, DATES.length - 1]);
 /* objet attendu pour chaque date (13,15,17,19,21,22,23,24,25) : 15 = brosse à dents, 17 = chocolat chaud */
 const CLS = [0, 2, 1, 3, 4, 5, 6, 7, 0]; /* ces jours-là, n'importe quelle photo valide */
+/* cadrage d'une photo dans un carré : x,y en % (position), z = zoom, a = largeur/hauteur */
+function bgOf(url, f) {
+  if (!f) return `url(${url}) center/cover no-repeat`;
+  return `url(${url}) ${f.x}% ${f.y}%/${f.a >= 1 ? `auto ${f.z * 100}%` : `${f.z * 100}% auto`} no-repeat`;
+}
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
 /* --- état local : indices validés + photos --- */
 let ST_KEY = "secret-mtl-st";
-let ST = {v: {}, ph: {}};
+let ST = {v: {}, ph: {}, fr: {}};
 function loadST() {
-  ST_KEY = ADMIN ? "secret-mtl-st-admin" : "secret-mtl-st"; ST = {v: {}, ph: {}};
-  try { const s = JSON.parse(localStorage.getItem(ST_KEY) || "null"); if (s && s.v) ST = {v: s.v, ph: s.ph || {}}; } catch (e) {}
+  ST_KEY = ADMIN ? "secret-mtl-st-admin" : "secret-mtl-st"; ST = {v: {}, ph: {}, fr: {}};
+  try { const s = JSON.parse(localStorage.getItem(ST_KEY) || "null"); if (s && s.v) ST = {v: s.v, ph: s.ph || {}, fr: s.fr || {}}; } catch (e) {}
 }
 function saveST() {
   try { localStorage.setItem(ST_KEY, JSON.stringify(ST)); }
-  catch (e) { try { localStorage.setItem(ST_KEY, JSON.stringify({v: ST.v, ph: {}})); } catch (e2) {} }
+  catch (e) { try { localStorage.setItem(ST_KEY, JSON.stringify({v: ST.v, ph: {}, fr: {}})); } catch (e2) {} }
 }
 let REMOTE = {};
 const rkey = k => DATES[k].getDate() + " dec";
@@ -742,11 +759,12 @@ function fillPol(li, k, withGot) {
   const now = NOW(), s = polState(k, now), last = k === DATES.length - 1, ph = ST.ph[k];
   li.className = "pol" + (s === "ready" ? " ready" : "") + (s === "got" && withGot ? " got" : "") + (ph ? " hasph" : "") + (sameDay(DATES[k], now) ? " today" : "");
   li.dataset.k = k; li.dataset.state = s;
-  li.style.setProperty("--img", ph ? `url(${ph}) center/cover` : IMGS[k]);
+  li.style.setProperty("--img", ph ? bgOf(ph, ST.fr[k]) : IMGS[k]);
   const label = s === "got" ? (last ? "♥" : "n°" + (k + 1)) : s === "ready" ? CAM : (last ? "♥" : "?");
   const cap = s === "got" ? (last ? "Le jour J ♥" : "indice n°" + (k + 1)) : s === "ready" ? "à toi de jouer" : DATES[k].getDate() + " déc.";
   li.innerHTML = `<div class="ph"><b>${label}</b></div><span class="cap2">${cap}</span>`;
   if (s === "ready") { li.setAttribute("role", "button"); li.tabIndex = 0; li.setAttribute("aria-label", "Valider l'indice n°" + (k + 1) + " en le prenant en photo"); }
+  else if (s === "got") { li.setAttribute("role", "button"); li.tabIndex = 0; li.setAttribute("aria-label", (ph ? "Recadrer ou changer la photo" : "Ajouter une photo") + " de l'indice n°" + (k + 1)); }
   else { li.removeAttribute("role"); li.removeAttribute("tabindex"); li.removeAttribute("aria-label"); }
 }
 /* --- la révélation du 25 --- */
@@ -787,8 +805,9 @@ function updatePol(k, celebrate) {
     if (k === DATES.length - 1) setTimeout(() => syncTicket(!!celebrate), celebrate ? 1200 : 0);
   }
 }
-$("pols").addEventListener("click", e => { const li = e.target.closest(".pol"); if (li && li.dataset.state === "ready") openCam(+li.dataset.k); });
-$("pols").addEventListener("keydown", e => { const li = e.target.closest(".pol"); if (li && li.dataset.state === "ready" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCam(+li.dataset.k); } });
+function polTap(li) { if (!li) return; if (li.dataset.state === "ready") openCam(+li.dataset.k); else if (li.dataset.state === "got") openEdit(+li.dataset.k); }
+$("pols").addEventListener("click", e => polTap(e.target.closest(".pol")));
+$("pols").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const li = e.target.closest(".pol"); if (li && li.getAttribute("role")) { e.preventDefault(); polTap(li); } } });
 
 /* --- album (après le 25) : photos gardées dans le téléphone (IndexedDB) --- */
 let alShown = false, AL = [], alUrls = [], alCur = 0;
@@ -891,25 +910,25 @@ function openCam(k) {
   $("sTitle").textContent = k === 0 ? "Montre-moi ton cadeau" : k === DATES.length - 1 ? "Montre-moi ta surprise" : "Montre-moi ton indice";
   $("sd").textContent = ANY.has(k) ? "Prends-le en photo pour ton polaroïd." : "Prends-le en photo, en entier et bien éclairé.";
   $("shot").classList.remove("has", "scan", "ok", "ko"); $("shotImg").removeAttribute("src"); STAT(""); $("camLbl").textContent = "Prendre la photo";
-  $("camIn").value = ""; $("sheet").hidden = false;
+  $("camIn").value = ""; setEdit(false); $("sheet").hidden = false;
   mo($("sheet"), {opacity: [0, 1]}, {duration: .25});
   mo($("sheetCard"), {y: [400, 0]}, {type: "spring", stiffness: 160, damping: 20});
   if (!ANY.has(k)) loadAI().catch(() => {});
 }
 async function closeCam() {
   if ($("sheet").hidden) return;
-  curK = -1; onProg = null;
+  curK = -1; onProg = null; ED = null;
   await Promise.all([mo($("sheetCard"), {y: 500}, {duration: .3, ease: [.5, 0, .75, 0]}), mo($("sheet"), {opacity: 0}, {duration: .3})]);
   $("sheet").hidden = true; $("sheetCard").style.transform = "";
 }
 $("sheetX").addEventListener("click", closeCam);
 $("sheet").addEventListener("click", e => { if (e.target === $("sheet") && !camBusy) closeCam(); });
-async function shrink(file, max = 720) {
+async function shrink(file, max = 960) {
   const bmp = await createImageBitmap(file, {imageOrientation: "from-image"}).catch(() => createImageBitmap(file));
   const sc = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
   c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
-  return {blob, url: c.toDataURL("image/jpeg", .72)};
+  return {blob, url: c.toDataURL("image/jpeg", .72), a: c.width / c.height};
 }
 const LOOK = ["Je regarde…", "Hmm, voyons voir…", "Je réfléchis…"];
 $("camIn").addEventListener("change", async () => {
@@ -930,8 +949,9 @@ $("camIn").addEventListener("change", async () => {
   $("shot").classList.remove("scan");
   if (ok) {
     $("shot").classList.add("ok"); STAT("C'est bien lui ♥"); SFX.chime();
-    ST.v[k] = 1; ST.ph[k] = pic.url; saveST();
+    ST.v[k] = 1; ST.ph[k] = pic.url; ST.fr[k] = {x: 50, y: 50, z: 1, a: pic.a}; saveST();
     await wait(1100); await closeCam(); updatePol(k, true);
+    setTimeout(() => toast("Touche ton polaroïd pour recadrer ou changer la photo"), 1600);
   } else {
     tries++; $("shot").classList.add("ko"); SFX.wrong();
     mo($("shot"), {x: [0, 8, -8, 4, 0]}, {duration: .35});
@@ -940,6 +960,69 @@ $("camIn").addEventListener("change", async () => {
   }
   camBusy = false;
 });
+
+/* --- recadrer / reprendre la photo d'un polaroïd déjà validé --- */
+let ED = null;
+function setEdit(on) {
+  $("shot").classList.toggle("edit", on); $("camGo").hidden = on; $("alt").hidden = !on;
+  $("frOk").hidden = !(on && ED && ED.url); $("frZ").hidden = !(on && ED && ED.url);
+  if (!on) $("shotIn").style.background = "";
+}
+function edRender() {
+  if (!ED) return;
+  $("shotIn").style.background = ED.url ? bgOf(ED.url, ED.f) : "";
+  $("shot").classList.toggle("has", !!ED.url); $("zoom").value = ED.f ? ED.f.z : 1; setEdit(true);
+}
+function aspectOf(url) { return new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth / i.naturalHeight || 1); i.onerror = () => res(1); i.src = url; }); }
+async function openEdit(k) {
+  curK = k; camBusy = false; audioOn(); SFX.stamp();
+  const url = ST.ph[k] || null; let f = ST.fr[k] ? {...ST.fr[k]} : null;
+  if (url && !f) f = {x: 50, y: 50, z: 1, a: await aspectOf(url)};
+  ED = {k, url, f};
+  $("sTitle").textContent = k === DATES.length - 1 ? "Le jour J ♥" : "Ton polaroïd n°" + (k + 1);
+  $("sd").textContent = url ? "Fais glisser pour cadrer, zoome si tu veux… ou reprends-la." : "Ajoute une photo à ton polaroïd.";
+  $("shot").classList.remove("has", "scan", "ok", "ko"); $("shotImg").removeAttribute("src"); STAT("");
+  $("reCam").value = ""; $("reGal").value = ""; edRender();
+  $("sheet").hidden = false;
+  mo($("sheet"), {opacity: [0, 1]}, {duration: .25});
+  mo($("sheetCard"), {y: [400, 0]}, {type: "spring", stiffness: 160, damping: 20});
+}
+async function edPick(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ""; if (!f || !ED) return;
+  let pic; try { pic = await shrink(f); } catch (e) { STAT("Je n'arrive pas à lire cette photo, réessaie."); return; }
+  ED.url = pic.url; ED.f = {x: 50, y: 50, z: 1, a: pic.a}; edRender();
+  $("sd").textContent = "Fais glisser pour cadrer, zoome si tu veux… ou reprends-la.";
+  STAT("Jolie ♥ Cadre-la comme tu veux.");
+  mo($("shotIn"), {opacity: [0, 1], scale: [1.06, 1]}, {duration: .45, ease: EASE});
+}
+$("reCam").addEventListener("change", () => edPick($("reCam")));
+$("reGal").addEventListener("change", () => edPick($("reGal")));
+$("zoom").addEventListener("input", () => { if (!ED || !ED.f) return; ED.f.z = +$("zoom").value; edRender(); });
+$("frOk").addEventListener("click", async () => {
+  if (!ED || !ED.url) return closeCam();
+  const k = ED.k; ST.ph[k] = ED.url; ST.fr[k] = ED.f; saveST();
+  SFX.chime(); await closeCam(); updatePol(k);
+  const li = $("pols").children[k]; if (li) { const r = +li.dataset.r || 0; mo(li, {scale: [1, 1.1, 1], rotate: [r, r - 3, r]}, {duration: .6, ease: EASE}); }
+});
+/* glisser (1 doigt) et pincer (2 doigts) pour cadrer */
+{
+  const el = $("shotIn"), pts = new Map(); let base = null;
+  const range = () => { const S = el.clientWidth, f = ED.f, w = f.a >= 1 ? S * f.z * f.a : S * f.z, h = f.a >= 1 ? S * f.z : S * f.z / f.a; return [w - S, h - S]; };
+  const clamp = v => Math.max(0, Math.min(100, v));
+  const snap = () => { const v = [...pts.values()]; base = {x: ED.f.x, y: ED.f.y, z: ED.f.z, c: v.length === 1 ? v[0] : {x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2}, d: v.length > 1 ? Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) : 0}; };
+  el.addEventListener("pointerdown", e => { if (!ED || !ED.f || !$("shot").classList.contains("edit")) return; el.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); snap(); });
+  el.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId) || !base) return; pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const v = [...pts.values()], c = v.length === 1 ? v[0] : {x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2};
+    if (v.length > 1 && base.d) ED.f.z = Math.max(1, Math.min(3, base.z * Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) / base.d));
+    const [rx, ry] = range();
+    ED.f.x = rx > 0 ? clamp(base.x - (c.x - base.c.x) / rx * 100) : 50;
+    ED.f.y = ry > 0 ? clamp(base.y - (c.y - base.c.y) / ry * 100) : 50;
+    edRender();
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size) snap(); else base = null; };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+}
 
 $("replay").addEventListener("click", async () => {
   try { sessionStorage.setItem("pt-replay", "1"); } catch (e) {}
@@ -962,7 +1045,7 @@ function setupAdmin() {
   $("admDates").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.k === "now" ? "now" : +b.dataset.k); });
   $("admBtn").addEventListener("click", () => { const p = $("admP"); p.hidden = !p.hidden; });
   $("admUnlock").addEventListener("click", () => { const k = DATES.findIndex((_, i) => polState(i) === "ready"); if (k < 0) return toast("Aucun indice en attente"); ST.v[k] = 1; saveST(); updatePol(k, true); });
-  $("admClear").addEventListener("click", async () => { ST = {v: {}, ph: {}}; saveST(); renderPols(); try { await alTx(st => st.clear()); await alRender(); } catch (e) {} toast("Tests effacés"); });
+  $("admClear").addEventListener("click", async () => { ST = {v: {}, ph: {}, fr: {}}; saveST(); renderPols(); try { await alTx(st => st.clear()); await alRender(); } catch (e) {} toast("Tests effacés"); });
   $("admOut").addEventListener("click", () => { try { localStorage.removeItem(KEY); localStorage.removeItem(ST_KEY); } catch (e) {} location.reload(); });
   go("now");
 }
@@ -1002,7 +1085,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261209230017";
+  const V = "20261210205435";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
