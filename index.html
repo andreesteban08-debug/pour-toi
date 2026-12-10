@@ -386,13 +386,13 @@ function audioOn() {
     AC.resume && AC.resume();
   } catch (e) {}
 }
-function bell(freq, t, dur = 1.8, g = .12) {
+function bell(freq, t, dur = 1.8, g = .12, out = null) {
   if (!AC) return;
   for (const [mult, amp] of [[1, 1], [2, .35], [3.01, .12], [4.2, .05]]) {
     const o = AC.createOscillator(), v = AC.createGain();
     o.type = "sine"; o.frequency.value = freq * mult;
     v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * amp, t + .006); v.gain.exponentialRampToValueAtTime(.0001, t + dur / mult);
-    o.connect(v).connect(master._in); o.start(t); o.stop(t + dur);
+    o.connect(v).connect(out || master._in); o.start(t); o.stop(t + dur);
   }
 }
 function noise(t, d, g, hp = 1200) {
@@ -428,16 +428,22 @@ const TUNE = [["E5",1],["G5",1],["C6",1],["B4",1],["D5",1],["G5",1],["A4",1],["C
 const BASS = ["C4","G3","A4","F4","C4","A4","G3","C4"];
 function playMusic() {
   if (!AC || musicTimer) return;
+  /* la mélodie passe par son propre bus : on peut la couper net, même les notes déjà programmées */
+  musBus = AC.createGain(); musBus.connect(master._in); const bus = musBus;
   const beat = .42; let t = AC.currentTime + .1;
   const loop = () => {
     const t0 = t; let k = 0;
-    TUNE.forEach(([n, len], i) => { bell(N[n], t + k * beat, 2.2, .085); if (i % 3 === 0) bell(N[BASS[(i / 3) % BASS.length]] / 2, t + k * beat, 2.6, .05); k += len; });
+    TUNE.forEach(([n, len], i) => { bell(N[n], t + k * beat, 2.2, .085, bus); if (i % 3 === 0) bell(N[BASS[(i / 3) % BASS.length]] / 2, t + k * beat, 2.6, .05, bus); k += len; });
     t = t0 + k * beat;
     musicTimer = setTimeout(loop, (t - AC.currentTime - .3) * 1000);
   };
   loop();
 }
-function stopMusic() { clearTimeout(musicTimer); musicTimer = null; }
+let musBus = null;
+function stopMusic() {
+  clearTimeout(musicTimer); musicTimer = null;
+  if (musBus) { const b = musBus, t = AC.currentTime; musBus = null; b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + .25); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 400); }
+}
 $("snd").addEventListener("click", () => {
   musicOn = !musicOn; $("snd").classList.toggle("off", !musicOn);
   if (master) master.gain.setTargetAtTime(musicOn ? .9 : 0, AC.currentTime, .08);
@@ -460,7 +466,7 @@ function startMusic() {
   musicStarted = true; if (TRACKS.length > 1) $("mus").style.display = "grid";
   const tr = TRACKS.find(x => x.id === curTrack) || TRACKS[0];
   if (tr.src) { stopMusic(); song.src = tr.src; song.muted = !musicOn; song.play().catch(() => {}); }
-  else { song.pause(); playMusic(); }
+  else { song.pause(); stopMusic(); playMusic(); }
 }
 $("mus").addEventListener("click", () => { const p = $("musP"); p.hidden = !p.hidden; $("mus").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) mo(p, {opacity: [0, 1], y: [-8, 0]}, {duration: .25}); });
 $("musL").addEventListener("click", e => {
@@ -1092,7 +1098,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261210212319";
+  const V = "20261210212848";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
