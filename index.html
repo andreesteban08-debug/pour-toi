@@ -343,7 +343,7 @@ const KEY = "secret-mtl-ok";
 const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents/deblocages.json";
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
-const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"];
+const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = ["d29d5b7acd52e71099872fe1c6ae579fe3693aedd89fd007a563333db6944b88", "67444ce8a7f900319534fe03bd7d890fda53648d873538af83b0842341ab9e98"], G_P = ["be493ac086cc9a344913b5063792668b35520e8eb7922d806a2ae9c0f79099e2"]; /* accès invité temporaire */
 const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRB0AxdYHkgZAHBUAwEGUHBGDWkXLqzcAkwYWRAZSk0GE0APSVsVU08fE0McRFdHSDJZUnZIf1dBBRoHUAFKD1ZcBw4bEUUPDQMFSgUUHFsDSEAXNzJZUg8ZTFEXUE9XNkwEXhJBBQFVAUwJDQgVHgAbUkALRF5ZBRtZUlkLDVBHBRwGFw2pjRJRDwEBAQ0OSBJDBRYUFUhKSEYVHwEQUlkPQ0dQSgwdG05KXV1AGE8ZFw0ZQltHSp/q6qJIARIXDAYbUBdKD35QSh0QAVkPDQ0VPhpVHkhKSfGcCQAABF8DX1NGShwAAA0aQVNWD0FXDw==";
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -551,7 +551,7 @@ addEventListener("hashchange", () => { if (location.hash === "#reset") { try { l
 let remembered = false;
 var ADMIN = false, SEEN = false;
 try { SEEN = localStorage.getItem("pt-seen") === "1"; } catch (e) {}
-try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a2"; ADMIN = kv === "a2"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
+try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a2" || kv === "g1"; ADMIN = kv === "a2" || kv === "g1"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
 function intro() {
   $("s1").classList.add("on");
   if (SEEN && remembered) $("skip").hidden = false;
@@ -629,14 +629,14 @@ async function tryLogin() {
   if (empty.length) { empty.forEach(shakeBox); $("err").textContent = "Il faut remplir les deux lignes."; return; }
   busy = true;
   let ok = false;
-  try { const hu = await sha(u), hp = await sha(p); ok = U_HASH.includes(hu) && P_HASH.includes(await shaRaw(red(p))); ADMIN = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
+  try { const hu = await sha(u), hp = await sha(p); ok = U_HASH.includes(hu) && P_HASH.includes(await shaRaw(red(p))); ADMIN = false; let GUEST = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } else if (!ok && G_U.includes(hu) && G_P.includes(hp)) { ok = true; ADMIN = true; GUEST = true; } window.__guest = GUEST; } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
   if (!ok) {
     SFX.wrong(); [$("boxU"), $("boxP")].forEach(shakeBox);
     $("err").textContent = FAILS[nFail++ % FAILS.length];
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
     $("p").value = ""; busy = false; return;
   }
-  try { localStorage.setItem(KEY, ADMIN ? "a2" : "1"); } catch (e) {}
+  try { localStorage.setItem(KEY, window.__guest ? "g1" : ADMIN ? "a2" : "1"); } catch (e) {}
   document.activeElement && document.activeElement.blur();
   $("err").textContent = "";
   SFX.chime();
@@ -1092,7 +1092,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261210210230";
+  const V = "20261210212319";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
