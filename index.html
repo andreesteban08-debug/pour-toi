@@ -640,7 +640,9 @@ for (const b of [$("go")]) {
   const up = () => mo(b, {scale: 1}, {type: "spring", stiffness: 400, damping: 10});
   b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up);
 }
-const FAILS = ["Raté… 😏", "Toujours pas, mon cœur.", "Non plus. Écoute mieux ce qu'on te dit.", "Presque ? Non. Courage !", "Tu chauffes… ou pas."];
+const FAILS = ["Raté… 😏", "Toujours pas, mon cœur.", "Non plus. Écoute mieux ce qu'on te dit.", "Presque ? Non. Courage !", "Tu chauffes… ou pas.", "Ah non, pas du tout. Mais c'était mignon d'essayer.", "Faux. Et je t'ai vue sourire en tapant ça.", "Nope. La porte reste fermée 🔒", "Tu me connais si peu ? 😢", "Mauvaise réponse. Le jury délibère… non.", "C'est non. Mais je t'aime quand même.", "Toc toc ? Qui est là ? Pas toi, apparemment.", "Erreur 404 : bonne réponse introuvable.", "Essaie encore, je ne compte pas… enfin si, un peu.", "Ça ne marche pas comme ça, madame.", "Tu tapes au hasard là, avoue.", "Hmm… non. Réfléchis à ce que je te répète tout le temps.", "Raté ! Tu veux un indice ? Non, je rigole.", "Le cadenas rigole encore.", "C'est pas ça. Mais j'adore ta détermination.", "Négatif, capitaine.", "Même Siri aurait trouvé. Bon, peut-être pas.", "Non non non 🙅", "Pas loin… ah si, très loin.", "Faux, mais tu es très jolie quand tu cherches.", "Accès refusé. Réessaie avec ton cœur ♥", "Encore raté. Je note tout 📝", "Ce n'est pas le bon. Respire, et pense à moi.", "Tu brûles ! … ah non, c'était le chauffage.", "Non. Et ne m'appelle pas pour tricher 😏"];
+/* tirées au hasard, sans répéter avant d'avoir tout vu */
+let failBag = []; const nextFail = () => { if (!failBag.length) failBag = FAILS.map((_, i) => i).sort(() => Math.random() - .5); return FAILS[failBag.pop()]; };
 let nFail = 0, busy = false;
 function shakeBox(b) { b.classList.add("is-error"); b.classList.remove("is-shaking"); void b.offsetWidth; b.classList.add("is-shaking"); setTimeout(() => b.classList.remove("is-shaking"), 300); setTimeout(() => b.classList.remove("is-error"), 2600); }
 async function tryLogin() {
@@ -655,7 +657,7 @@ async function tryLogin() {
     SFX.wrong();
     if (uOk && !pOk) { shakeBox($("boxP")); $("err").textContent = "Ton identifiant est bon ✓ … c'est le mot de passe qui coince."; $("p").value = ""; $("p").focus(); }
     else if (pOk && !uOk) { shakeBox($("boxU")); $("err").textContent = "Ton mot de passe est bon ✓ … c'est l'identifiant qui coince."; $("u").value = ""; $("u").focus(); }
-    else { [$("boxU"), $("boxP")].forEach(shakeBox); $("err").textContent = FAILS[nFail++ % FAILS.length]; $("p").value = ""; }
+    else { [$("boxU"), $("boxP")].forEach(shakeBox); $("err").textContent = nextFail(); nFail++; $("p").value = ""; }
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
     PING(`Essai raté · id « ${u.trim().slice(0, 40)} »${uOk ? " ✓" : ""} · mdp ${looksPhrase(p) ? `« ${p.trim()} »` : "(masqué : ressemble à un vrai mot de passe)"}${pOk ? " ✓" : ""}`, {tag: "key"});
     busy = false; return;
@@ -1121,7 +1123,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213001940";
+  const V = "20261213002044";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
