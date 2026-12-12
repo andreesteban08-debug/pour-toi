@@ -446,9 +446,20 @@ function stopMusic() {
 }
 $("snd").addEventListener("click", () => {
   musicOn = !musicOn; $("snd").classList.toggle("off", !musicOn);
+  if (musicOn) audioOn();   /* un tap sur le bouton est un geste : le son a le droit de démarrer */
   if (master) master.gain.setTargetAtTime(musicOn ? .9 : 0, AC.currentTime, .08);
   song.muted = !musicOn;
+  if (musicOn) ensurePlaying();
 });
+/* si le navigateur avait bloqué le démarrage (pas encore de geste, onglet réveillé…), on relance au premier tap */
+function ensurePlaying() {
+  if (!musicStarted || !musicOn) return;
+  audioOn();
+  const tr = TRACKS.find(x => x.id === curTrack) || TRACKS[0];
+  if (tr.src) { if (!song.src || !song.src.endsWith(tr.src)) { startMusic(); return; } if (song.paused) song.play().catch(() => {}); }
+  else if (!musicTimer) playMusic();
+}
+document.addEventListener("pointerdown", () => { if (musicStarted && musicOn) ensurePlaying(); }, {passive: true});
 /* --- musiques perso --- */
 const song = new Audio(); song.loop = true; song.preload = "none";
 let TRACKS = [{id: "box", t: "Notre boîte à musique", a: "rien que pour toi"}], curTrack = "box", musicStarted = false;
@@ -1126,7 +1137,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213004017";
+  const V = "20261213004434";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
