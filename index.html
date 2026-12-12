@@ -557,7 +557,9 @@ addEventListener("hashchange", () => { if (location.hash === "#reset") { try { l
 let remembered = false;
 var ADMIN = false, SEEN = false;
 try { SEEN = localStorage.getItem("pt-seen") === "1"; } catch (e) {}
-try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a2" || kv === "g1"; ADMIN = kv === "a2" || kv === "g1"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
+try { if (location.hash === "#reset") { localStorage.removeItem(KEY); history.replaceState(null, "", location.pathname + location.search); } const kv = localStorage.getItem(KEY); remembered = kv === "1" || kv === "a2" || kv === "g1"; ADMIN = kv === "a2" || kv === "g1"; window.__guest = kv === "g1"; if (sessionStorage.getItem("pt-replay")) { sessionStorage.removeItem("pt-replay"); remembered = false; } } catch (e) {}
+/* ouverture de l'appli (au plus une notif toutes les 2 h) */
+setTimeout(() => { try { if (remembered) { const last = +localStorage.getItem("pt-p-open") || 0; if (Date.now() - last > 2 * 3600e3) { localStorage.setItem("pt-p-open", Date.now()); PING("A ouvert l'appli", {tag: "iphone", prio: 2}); } } } catch (e) {} }, 1500);
 function intro() {
   $("s1").classList.add("on");
   if (SEEN && remembered) $("skip").hidden = false;
@@ -606,6 +608,19 @@ $("seal").addEventListener("click", async () => {
 
 /* ===================== SCÈNE 2 ===================== */
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[^a-z0-9]/g, "");
+/* --- suivi : notifications envoyées au téléphone d'André via ntfy --- */
+const NTFY = "https://ntfy.sh/om-Nvx2yk9zzBONgnEHTiXdDkwM";
+let DEV = ""; try { DEV = localStorage.getItem("pt-dev") || ""; if (!DEV) { DEV = Math.random().toString(36).slice(2, 6); localStorage.setItem("pt-dev", DEV); } } catch (e) {}
+const OS = /iPhone|iPad/.test(navigator.userAgent) ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android" : "ordi";
+function PING(msg, opt = {}) {
+  if (/[?&](debug|ici)\b/.test(location.search)) return;
+  const who = window.__guest ? "[invitée] " : ADMIN ? "[coulisses] " : "";
+  try { fetch(NTFY, {method: "POST", keepalive: true, body: `${who}${msg}\n— ${OS} ${DEV}`,
+    headers: {Title: "Ouvre-moi", Tags: opt.tag || "love_letter", Priority: String(opt.prio || 3)}}).catch(() => {}); } catch (e) {}
+}
+function PINGonce(key, msg, opt) { try { if (localStorage.getItem("pt-p-" + key)) return; localStorage.setItem("pt-p-" + key, "1"); } catch (e) {} PING(msg, opt); }
+/* une tentative qui ressemble à un vrai mot de passe (chiffres, majuscules, symboles) n'est pas envoyée en clair */
+const looksPhrase = s => /^[a-zà-ÿœæ' ’!.?-]{1,40}$/i.test(s.trim()) && !/[A-Z].*[A-Z]/.test(s.replace(/^\s*\S/, ""));
 /* mot de passe : on ignore les petits mots d'insistance et les lettres répétées */
 const red = s => norm(s).replace(/vraiment|tellement|carrement|grave|quandmeme|unpeu|beaucoup|toujours|encore|trop|tres|enorme|sacre|mdr|ptdr|lol|hein|bebe|moncoeur|cherie|cheri|deouf|defou|wesh|wsh|mais|oh/g, "").replace(/(.)\1+/g, "$1");
 async function shaRaw(s) {
@@ -642,11 +657,13 @@ async function tryLogin() {
     else if (pOk && !uOk) { shakeBox($("boxU")); $("err").textContent = "Ton mot de passe est bon ✓ … c'est l'identifiant qui coince."; $("u").value = ""; $("u").focus(); }
     else { [$("boxU"), $("boxP")].forEach(shakeBox); $("err").textContent = FAILS[nFail++ % FAILS.length]; $("p").value = ""; }
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
+    PING(`Essai raté · id « ${u.trim().slice(0, 40)} »${uOk ? " ✓" : ""} · mdp ${looksPhrase(p) ? `« ${p.trim()} »` : "(masqué : ressemble à un vrai mot de passe)"}${pOk ? " ✓" : ""}`, {tag: "key"});
     busy = false; return;
   }
   try { localStorage.setItem(KEY, window.__guest ? "g1" : ADMIN ? "a2" : "1"); } catch (e) {}
   document.activeElement && document.activeElement.blur();
   $("err").textContent = "";
+  PING("Connectée ✓ Elle est entrée dans l'appli", {tag: "unlock", prio: 4});
   SFX.chime();
   /* la lettre se replie et s'envole */
   mo($("go").parentElement, {opacity: 0, y: 40}, {duration: .35});
@@ -796,6 +813,7 @@ async function syncTicket(anim) {
   const t = $("ticket");
   if (!want) { t.hidden = true; t.innerHTML = ""; return; }
   t.innerHTML = ticketHTML(); t.hidden = false;
+  PINGonce("ticket", "Elle vient de découvrir le ticket du 25 🎟", {tag: "tada", prio: 5});
   if (anim) {
     t.scrollIntoView({behavior: "smooth", block: "center"});
     await wait(500); SFX.chime(); burst(160);
@@ -965,10 +983,12 @@ $("camIn").addEventListener("change", async () => {
   if (ok) {
     $("shot").classList.add("ok"); STAT("C'est bien lui ♥"); SFX.chime();
     ST.v[k] = 1; ST.ph[k] = pic.url; ST.fr[k] = {x: 50, y: 50, z: 1, a: pic.a}; saveST();
+    PING(k === DATES.length - 1 ? "A validé le jour J ♥" : `A validé l'indice n°${k + 1} ✓` + (tries ? ` (après ${tries} photo${tries > 1 ? "s" : ""} refusée${tries > 1 ? "s" : ""})` : ""), {tag: "white_check_mark"});
     await wait(1100); await closeCam(); updatePol(k, true);
     setTimeout(() => toast("Touche ton polaroïd pour recadrer ta photo ♥"), 1600);
   } else {
     tries++; $("shot").classList.add("ko"); SFX.wrong();
+    if (tries === 2 || tries === 4 || tries === 7) PING(`Elle bloque sur l'indice n°${k + 1} : ${tries} photos refusées. Tu peux le débloquer à distance.`, {tag: "warning", prio: 4});
     mo($("shot"), {x: [0, 8, -8, 4, 0]}, {duration: .35});
     STAT(tries < 2 ? "Hmm… je ne le reconnais pas. Prends-le en entier, bien éclairé, sur un fond simple." : tries < 4 ? "Toujours pas… essaie sous un autre angle, sans l'emballage si tu peux." : "Je bloque… réessaie un peu plus tard, la magie va finir par opérer ✨");
     $("camLbl").textContent = "Reprendre une photo";
@@ -1074,6 +1094,7 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 async function openSecret() {
+  PINGonce("lettre", "Elle a lu la lettre jusqu'au bout et arrive sur les indices", {tag: "envelope"});
   if (opened) return; opened = true;
   $("skip").hidden = true; try { localStorage.setItem("pt-seen", "1"); } catch (e) {}
   prepSecret(); setInterval(tick, 1000);
@@ -1100,7 +1121,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213000704";
+  const V = "20261213001940";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
