@@ -634,13 +634,15 @@ async function tryLogin() {
   const empty = [!u.trim() && $("boxU"), !p.trim() && $("boxP")].filter(Boolean);
   if (empty.length) { empty.forEach(shakeBox); $("err").textContent = "Il faut remplir les deux lignes."; return; }
   busy = true;
-  let ok = false;
-  try { const hu = await sha(u), hp = await sha(p); ok = U_HASH.includes(hu) && P_HASH.includes(await shaRaw(red(p))); ADMIN = false; let GUEST = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } else if (!ok && G_U.includes(hu) && G_P.includes(hp)) { ok = true; ADMIN = true; GUEST = true; } window.__guest = GUEST; } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
+  let ok = false, uOk = false, pOk = false;
+  try { const hu = await sha(u), hp = await sha(p); uOk = U_HASH.includes(hu); pOk = P_HASH.includes(await shaRaw(red(p))); ok = uOk && pOk; ADMIN = false; let GUEST = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } else if (!ok && G_U.includes(hu) && G_P.includes(hp)) { ok = true; ADMIN = true; GUEST = true; } window.__guest = GUEST; } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
   if (!ok) {
-    SFX.wrong(); [$("boxU"), $("boxP")].forEach(shakeBox);
-    $("err").textContent = FAILS[nFail++ % FAILS.length];
+    SFX.wrong();
+    if (uOk && !pOk) { shakeBox($("boxP")); $("err").textContent = "Ton identifiant est bon ✓ … c'est le mot de passe qui coince."; $("p").value = ""; $("p").focus(); }
+    else if (pOk && !uOk) { shakeBox($("boxU")); $("err").textContent = "Ton mot de passe est bon ✓ … c'est l'identifiant qui coince."; $("u").value = ""; $("u").focus(); }
+    else { [$("boxU"), $("boxP")].forEach(shakeBox); $("err").textContent = FAILS[nFail++ % FAILS.length]; $("p").value = ""; }
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
-    $("p").value = ""; busy = false; return;
+    busy = false; return;
   }
   try { localStorage.setItem(KEY, window.__guest ? "g1" : ADMIN ? "a2" : "1"); } catch (e) {}
   document.activeElement && document.activeElement.blur();
@@ -1098,7 +1100,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261210212848";
+  const V = "20261213000704";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
