@@ -655,11 +655,14 @@ async function tryLogin() {
   try { const hu = await sha(u), hp = await sha(p); uOk = U_HASH.includes(hu); pOk = P_HASH.includes(await shaRaw(red(p))); ok = uOk && pOk; ADMIN = false; let GUEST = false; if (!ok && A_U.includes(hu) && A_P.includes(hp)) { ok = true; ADMIN = true; } else if (!ok && G_U.includes(hu) && G_P.includes(hp)) { ok = true; ADMIN = true; GUEST = true; } window.__guest = GUEST; } catch (e) { $("err").textContent = "Ton navigateur bloque la vérification."; busy = false; return; }
   if (!ok) {
     SFX.wrong();
+    let nTot = 0; try { nTot = (+localStorage.getItem("pt-fails") || 0) + 1; localStorage.setItem("pt-fails", nTot); } catch (e) { nTot = ++nFail; }
+    const HINT_AT = 100, hint = nTot >= HINT_AT && (nTot === HINT_AT || nTot % 10 === 0);
     if (uOk && !pOk) { shakeBox($("boxP")); $("err").textContent = "Ton identifiant est bon ✓ … c'est le mot de passe qui coince."; $("p").value = ""; $("p").focus(); }
     else if (pOk && !uOk) { shakeBox($("boxU")); $("err").textContent = "Ton mot de passe est bon ✓ … c'est l'identifiant qui coince."; $("u").value = ""; $("u").focus(); }
     else { [$("boxU"), $("boxP")].forEach(shakeBox); $("err").textContent = nextFail(); nFail++; $("p").value = ""; }
+    if (hint) { $("err").textContent = uOk ? "Un petit coup de pouce : le mot de passe n'est pas un seul mot… ça peut être une vraie phrase 😏" : "Un petit coup de pouce : le mot de passe n'est pas un seul mot… ça peut être une vraie phrase 😏 (et vérifie l'identifiant aussi)"; }
     mo($("err"), {opacity: [0, 1], x: [-6, 0]}, {duration: .3});
-    PING(`Essai raté · id « ${u.trim().slice(0, 40)} »${uOk ? " ✓" : ""} · mdp ${looksPhrase(p) ? `« ${p.trim()} »` : "(masqué : ressemble à un vrai mot de passe)"}${pOk ? " ✓" : ""}`, {tag: "key"});
+    PING(`Essai n°${nTot} raté${hint ? " (indice « phrase » affiché)" : ""} · id « ${u.trim().slice(0, 40)} »${uOk ? " ✓" : ""} · mdp ${looksPhrase(p) ? `« ${p.trim()} »` : "(masqué : ressemble à un vrai mot de passe)"}${pOk ? " ✓" : ""}`, {tag: "key"});
     busy = false; return;
   }
   try { localStorage.setItem(KEY, window.__guest ? "g1" : ADMIN ? "a2" : "1"); } catch (e) {}
@@ -1123,7 +1126,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213002044";
+  const V = "20261213004017";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
