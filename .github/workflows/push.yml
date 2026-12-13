@@ -1,7 +1,7 @@
 name: Notifications du matin
 on:
   schedule:
-    - cron: "*/20 * * * *"
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
     inputs:
       test:
