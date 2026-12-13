@@ -8,6 +8,10 @@ on:
         description: "Envoyer une notification de test aux appareils admin"
         type: boolean
         default: false
+      rappel:
+        description: "Envoyer un test du rappel de 19h aux appareils admin"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -28,6 +32,7 @@ jobs:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           SUBTOPIC: "om-sub-FiCevCzOVQ5JhMTJgMU"
           TEST: ${{ github.event.inputs.test }}
+          REMIND: ${{ github.event.inputs.rappel }}
       - name: Sauvegarder l'état
         run: |
           git config user.name "github-actions"
