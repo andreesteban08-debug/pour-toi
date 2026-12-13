@@ -283,6 +283,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .tk-todo label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 2px;font:400 17px/1.3 "Work Sans",sans-serif;cursor:pointer}
 .tk-todo input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--wax);color-scheme:light}
 .tk-todo input:checked+span{text-decoration:line-through;opacity:.55}
+.tk-in{display:block;width:100%;margin-top:14px;min-height:50px;border:2px solid rgba(74,42,46,.25);border-radius:14px;background:#fffdf8;color:#4a2a2e;text-align:center;letter-spacing:.18em;text-transform:uppercase;font:600 20px "Work Sans",sans-serif;color-scheme:light}
 .tk-copy{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:var(--wax);color:#fff;font:600 16px "Work Sans",sans-serif;cursor:pointer}
 .tk-ok{display:block;min-height:20px;margin-top:6px;font-family:"Caveat",cursive;font-size:19px;color:var(--wax);text-align:center}
 .adm{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:29;display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
@@ -377,7 +378,8 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRBhH08QAQ0JSFxGqcYQUkEPDUFUHAAcAA2aspWlSDJZUnZIafGcGg4HBg9GDRBGCwIQFkRKHgIVAA4bBEQPXxJUH08YE1kDQxBoRk8uUH8PWV1AGE1ZUg8ORF9UBAwdFw1ZHBJfCwEDG0gYDVNAShwaG19IcG8ZSk0bHVkPDwgVSCxSsYQeTFtBSh8HsYQcWBJZDxxVSw0PWRIEWkNVH0wDXhJBC08WHUAa7ptBAxscHUNKSFwVC08RsYQJRFb2w08UB1kYSF9QBBuX8otK3a2tzk1ZUg8eQlZaNRtXSA1IeVMVHgBYFkJKQVtGHk1ZUg8eQlZaSFVVKQ8+QlwVBw4cHkEFWRJRD08XE0QEDRpABE8DAEwDARJaBE8bFw0YRFVaBgpVAkwZDVNDDwxVsYoLz7KTSp/q6qJDDx4VSCsQUlwfQlsVBwpVAkELREBQSp/q5rNIARIXLgoGUlkPQ0dQGU8FHVgYDQAVAAAAAF5GDVZaBBtVB0MPDUZQBBoQUk4CRFEVGgAAAA0GSBJGBQYHUgUFT15cDQ4BHUQYSBIUQ01ZUg8uSEEVHKzfBkgHSFxBGU8XG0gEDVFdCxoRAQ2IsLba0uBVWk8FQ1xQHkNVFUwEWUEZSqzcEUULX0JQQ01ZUg8uSEEVCQcUB14ZWEBQGU8WHUMMQkBBCw0ZF15GDVdBShobFw0aTFtHD08WGkQJDUJaHx1VHkhKXl1cGE1ZUg8/Q1cVHgobB0hKSVcVGR8aAFlIARIXPwFVAlQATF9USkcaBw0aTEEVmvDt/QRIARIXPg5VBl8FWEFGD08RFw0eQltZDxsBFwFKWVMVCB0aAV4PDfGVSgsQHFkZDVZQShkaC0wNSBJQHk8BHUNKTlpUGAgQB19IARIXPwFVAkgfDVYSCx0SF0MeDV5cGxocFkhIARIXPg5VEUwYWVcVDkgcFkgEWVtBqcZXXg1IaVcVBg5VEEIEQ1cVAhoYF1gYDVdBSh8ZF0QEDVYSqcYbF18NRFcViPXUkLTPD28ZSk0TG0NIFxIXJgpVAEgZWVcVVU8hBw0GSBJRqcYWHVgcX1tHCxxVAVgYDUJZCwwQXA8X";
+const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRBhH08QAQ0JSFxGqcYQUkEPDUFUHAAcAA2aspWlSDJZUnZIafGcGg4HBg9GDRBGCwIQFkRKHgIVAA4bBEQPXxJUH08YE1kDQxBoRk8uUH8PWV1AGE1ZUg8ORF9UBAwdFw1ZHBJfCwEDG0gYDVNAShwaG19IcG8ZSk0bHVkPDwgVSCxSsYQeTFtBSh8HsYQcWBJZDxxVSw0PWRIEWkNVH0wDXhJBC08WHUAa7ptBAxscHUNKSFwVC08RsYQJRFb2w08UB1kYSF9QBBuX8otK3a2tzk1ZUg8eQlZaNRtXSA1IeVMVHgBYFkJKQVtGHk1ZUg8eQlZaSFVVKQ8+QlwVBw4cHkEFWRJRD08XE0QEDRpBH08bVUgEDVNAGA4GUl0LXhJXDxwaG0NKTERQCU8YHURGDV9UAxxVFkgCQkBGRk8GGw2asqq6Q01ZUg8uSBJEHwAcUkAPDUJZCwYHFw2asqarSENVUGkPXhJBDwEAF15KXV1AGE9HUkcFWEBGRk8RHUMeDUdbD08BF0MfSBJWAgYWUl0FWEAVBgpVAUIDXxIdBQ0ZG0oLWV1cGApVUwRIARIXLgoGUluph0ZQBwobBl5KT1tQBE8WGkwfSUEViPLxnZXlDRpXBQEbF1lGDVVUBBsGXg2phFFdCx0FFwRIARIXLgoGUk4CTEdGGRoHF15KTl1bDAAHBkwIQVdGRk8QBg0fQ1cVGg4cAEhKTlpcCU8FHVgYDV5QShwaG19IARIXPwEQUlkPQ0dQSgsQUl4aQkBBSENVUHgEDUJMAA4YEw1CQkcVGg4GUt31tb0cSENVUHkLDUZHBRoGAUhKSVcVHgAcHkgeWVcZShsUUk8YQkFGD0+20g0OSFxBGU8RFw0cQktUDQpVF1lKWV1bSgwdE18NSEdHSENVUHgEDUJQH08RVUwYSldbHk8ZG1wfRFZQSENVUHkLDVFUGBsQUklNRFZQBBscBu7DDx4VSCsQUkELDVBaBAEQUkUfQFdAGE8QBg0aQVdcBE8RVe7DQ1dHDQYQUs/wjNCsz00oXg1IS1tbSFVVUGEPDUBQGRsQUhJKeUcVBgpVFu7DTl1AHB0cAEwZDUFAGE8FHkwJSBwXFw==", RVM = "x";
+try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
 /* ==================== */
@@ -804,7 +806,7 @@ const IMGS = ["linear-gradient(160deg,#f6b8a8,#d2607a 55%,#3d1028)", "linear-gra
   "linear-gradient(170deg,#c9d7f2,#8e9fd4 50%,#2e2450)", "linear-gradient(150deg,#f3c3cf,#b04a6a 60%,#2a0b17)", "radial-gradient(circle at 70% 30%,#fde3b0,#d98b6a 45%,#4a1a28)",
   "linear-gradient(190deg,#e8d0f0,#b07ab8 55%,#331638)", "linear-gradient(165deg,#ffe0c2,#f08a8a 50%,#5c1530)", "radial-gradient(circle at 50% 40%,#fff6e0,#e2c07f 35%,#a8162e 75%)"];
 const ANY = new Set([0, DATES.length - 1]);
-/* objet attendu pour chaque date (13,15,17,19,21,22,23,24,25) : 15 = brosse à dents, 17 = chocolat chaud */
+/* objets attendus */
 const CLS = [0, 2, 1, 3, 4, 5, 6, 7, 0]; /* ces jours-là, n'importe quelle photo valide */
 /* cadrage d'une photo dans un carré : x,y en % (position), z = zoom, a = largeur/hauteur */
 function bgOf(url, f) {
@@ -874,14 +876,41 @@ function fillPol(li, k, withGot) {
 }
 /* --- la révélation du 25 --- */
 let ticketOn = false;
-function ticketData() {
+let TK = null;
+function ticketDataX() {
   const raw = atob(RV), key = "jour-j-25", bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i) ^ key.charCodeAt(i % key.length);
   return JSON.parse(new TextDecoder().decode(bytes));
 }
+const ckey = () => { try { return localStorage.getItem("pt-key") || ""; } catch (e) { return ""; } };
+async function tkDecrypt(code) {
+  if (RVM !== "g") { try { return ticketDataX(); } catch (e) { return null; } }
+  const norm = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!norm || !(window.crypto && crypto.subtle)) return null;
+  try {
+    const b = Uint8Array.from(atob(RV), c => c.charCodeAt(0));
+    const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(norm), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b.slice(0, 16), iterations: 150000, hash: "SHA-256"}, km, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b.slice(16, 28)}, k, b.slice(28));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch (e) { return null; }
+}
+function lockedHTML() {
+  return `<p class="tk-k">Le jour J est arrivé</p><p class="tk-t">Ton billet est scellé 🔒</p><p class="tk-note">Il te manque la clé… Elle t'attend quelque part. ♥</p>`
+    + `<input class="tk-in" id="tkCode" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="14" placeholder="XXXXX-XXXXX" aria-label="Code du billet">`
+    + `<button type="button" class="tk-copy" id="tkGo">Ouvrir mon billet</button><span class="tk-ok" id="tkOk" role="status"></span>`;
+}
+async function tkTry(code, anim) {
+  const r = await tkDecrypt(code);
+  if (!r) return false;
+  TK = r; try { localStorage.setItem("pt-key", code); } catch (e) {}
+  if (ticketOn) showTicket($("ticket"), anim);
+  return true;
+}
+addEventListener("hashchange", () => { const m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} tkTry(m[1], true); } });
 const todoGet = () => { try { return JSON.parse(localStorage.getItem("pt-todo") || "[]"); } catch (e) { return []; } };
 function ticketHTML() {
-  const r = ticketData(), e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;"), ck = todoGet();
+  const r = TK, e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;"), ck = todoGet();
   return `<p class="tk-k">${e(r.k)}</p><p class="tk-t">${e(r.t)}</p><dl class="tk-rows">${r.rows.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join("")}</dl>`
     + (r.note ? `<p class="tk-note">${e(r.note)}</p>` : "")
     + (r.todo ? `<p class="tk-h">${e(r.todo_t || "Ta to-do list")}</p><ul class="tk-todo">${r.todo.map((x, i) => `<li><label><input type="checkbox" data-i="${i}"${ck.includes(i) ? " checked" : ""}><span>${e(x)}</span></label></li>`).join("")}</ul><button type="button" class="tk-copy" id="tkCopy">Copier dans mes notes</button><span class="tk-ok" id="tkOk" role="status"></span>` : "")
@@ -889,9 +918,18 @@ function ticketHTML() {
 }
 function ticketBind(t) {
   t.addEventListener("change", e => { const c = e.target.closest("input[type=checkbox]"); if (!c) return; const i = +c.dataset.i, l = todoGet().filter(x => x !== i); if (c.checked) l.push(i); try { localStorage.setItem("pt-todo", JSON.stringify(l)); } catch (er) {} });
+  const go = async () => {
+    const inp = $("tkCode"), ok = $("tkOk"); if (!inp) return;
+    ok.textContent = "…";
+    if (await tkTry(inp.value, true)) return;
+    ok.textContent = "Ce n'est pas la bonne clé… réessaie ♥";
+    PING("🔒 Elle a essayé un code : « " + String(inp.value).slice(0, 14) + " »", {tag: "lock", prio: 2});
+  };
+  t.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "tkCode") { e.preventDefault(); go(); } });
   t.addEventListener("click", async e => {
+    if (e.target.closest("#tkGo")) { go(); return; }
     if (!e.target.closest("#tkCopy")) return;
-    const r = ticketData(), text = "✈️ " + r.todo_t + "\n\n" + r.todo.map(x => "☐ " + x).join("\n"), ok = $("tkOk");
+    const r = TK, text = "✈️ " + r.todo_t + "\n\n" + r.todo.map(x => "☐ " + x).join("\n"), ok = $("tkOk");
     try { if (navigator.share) { await navigator.share({title: r.todo_t, text}); ok.textContent = "Envoyée ♥"; return; } } catch (er) { if (er && er.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(text); ok.textContent = "Copiée ♥ colle-la dans tes notes"; } catch (er) { ok.textContent = "Garde-la en capture d'écran ♥"; }
   });
@@ -901,7 +939,14 @@ async function syncTicket(anim) {
   if (want === ticketOn) return; ticketOn = want;
   const t = $("ticket");
   if (!want) { t.hidden = true; t.innerHTML = ""; return; }
-  t.innerHTML = ticketHTML(); t.hidden = false; if (!t.dataset.b) { t.dataset.b = "1"; ticketBind(t); }
+  if (!t.dataset.b) { t.dataset.b = "1"; ticketBind(t); }
+  if (!TK) TK = await tkDecrypt(ckey());
+  if (!ticketOn) return;
+  if (!TK) { t.innerHTML = lockedHTML(); t.hidden = false; PINGonce("ticketlock", "Elle voit le billet scellé 🔒", {tag: "lock", prio: 3}); if (anim) t.scrollIntoView({behavior: "smooth", block: "center"}); return; }
+  showTicket(t, anim);
+}
+async function showTicket(t, anim) {
+  t.innerHTML = ticketHTML(); t.hidden = false;
   PINGonce("ticket", "Elle vient de découvrir le ticket du 25 🎟", {tag: "tada", prio: 5});
   if (anim) {
     t.scrollIntoView({behavior: "smooth", block: "center"});
@@ -1184,8 +1229,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n5";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n6";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1255,13 +1300,15 @@ const u8 = b => { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p)
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSync(force) {
   if (!pushOK() || window.__guest || Notification.permission !== "granted") return;
-  let last = 0; try { last = +localStorage.getItem("pt-pushsent") || 0; } catch (e) {}
-  if (!force && Date.now() - last < 20 * 3600e3) return;
+  let last = 0, pv = ""; try { last = +localStorage.getItem("pt-pushsent") || 0; pv = localStorage.getItem("pt-pushv") || ""; } catch (e) {}
+  const fresh = pv !== "2"; /* une fois : on renouvelle l'abonnement (l'ancien était expiré côté serveur de push) */
+  if (!force && !fresh && Date.now() - last < 20 * 3600e3) return;
   try {
     const reg = await navigator.serviceWorker.ready;
+    if (fresh) { const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} } }
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(VAPID_PUB)});
     const r = await fetch(SUBHOOK, {method: "POST", body: JSON.stringify({sub: sub.toJSON(), role: ADMIN ? "a" : "m", dev: DEV}), headers: {Title: "abo", Priority: "1"}});
-    if (r.ok) localStorage.setItem("pt-pushsent", Date.now());
+    if (r.ok) { localStorage.setItem("pt-pushsent", Date.now()); if (fresh) localStorage.setItem("pt-pushv", "2"); }
   } catch (e) {}
 }
 /* dit au serveur d'envoi que l'indice k est validé (pour ne pas envoyer le rappel de 19h) */
@@ -1313,7 +1360,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213220240";
+  const V = "20261213223658";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
