@@ -277,6 +277,14 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .tk-rows dd{margin:0;font:500 20px/1.2 "Bodoni Moda",serif;text-align:right}
 .tk-sac{margin-top:16px;font-family:"Caveat",cursive;font-size:21px;line-height:1.25}
 .tk-fin{margin-top:8px;font-family:"Caveat",cursive;font-size:21px;color:var(--wax)}
+.tk-note{margin-top:14px;font-family:"Caveat",cursive;font-size:20px;line-height:1.25;color:#6b4046}
+.tk-h{margin-top:18px;padding-top:14px;border-top:2px dashed rgba(74,42,46,.25);font-family:"Pinyon Script",cursive;font-size:30px;color:var(--wax)}
+.tk-todo{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.tk-todo label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 2px;font:400 17px/1.3 "Work Sans",sans-serif;cursor:pointer}
+.tk-todo input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--wax);color-scheme:light}
+.tk-todo input:checked+span{text-decoration:line-through;opacity:.55}
+.tk-copy{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:var(--wax);color:#fff;font:600 16px "Work Sans",sans-serif;cursor:pointer}
+.tk-ok{display:block;min-height:20px;margin-top:6px;font-family:"Caveat",cursive;font-size:19px;color:var(--wax);text-align:center}
 .adm{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:29;display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
 .adm[hidden],.adm-p[hidden]{display:none}
 .adm-b{min-height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--gold);background:#25091a;color:var(--gold);font:600 13px/1 "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -369,7 +377,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRB0AxdYHkgZAHBUAwEGUHBGDWkXLqzcAkwYWRAZSk0GE0APSVsVWV9VGEwEW1tQGE0oXg0xD2BQHgAAAA9GDRBRAwIUHE4CSBIGW08fE0McRFdHSDIoXg1IXlNWSFVVUGkLQ0EVHgAbUl4LThIPShsaHA0HTFtZBgABXg0eTBJXGAAGAUhK7pIVDgobBl5KSVcVHAAME0oPDVdBShobFw0eSFxAD08WGkQJDUJaHx1VHkhKXl1cGE+F7bXlDx4VSAkcHA9QDRB5D08HF14eSBIKSjsAUkEPDVb2wwwaB1sYREBUGU8GB19KXV5UCQpbUFA=";
+const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRBhH08QAQ0JSFxGqcYQUkEPDUFUHAAcAA2aspWlSDJZUnZIafGcGg4HBg9GDRBGCwIQFkRKHgIVAA4bBEQPXxJUH08YE1kDQxBoRk8uUH8PWV1AGE1ZUg8ORF9UBAwdFw1ZHBJfCwEDG0gYDVNAShwaG19IcG8ZSk0bHVkPDwgVSCxSsYQeTFtBSh8HsYQcWBJZDxxVSw0PWRIEWkNVH0wDXhJBC08WHUAa7ptBAxscHUNKSFwVC08RsYQJRFb2w08UB1kYSF9QBBuX8otK3a2tzk1ZUg8eQlZaNRtXSA1IeVMVHgBYFkJKQVtGHk1ZUg8eQlZaSFVVKQ8+QlwVBw4cHkEFWRJRD08XE0QEDRpABE8DAEwDARJaBE8bFw0YRFVaBgpVAkwZDVNDDwxVsYoLz7KTSp/q6qJDDx4VSCsQUlwfQlsVBwpVAkELREBQSp/q5rNIARIXLgoGUlkPQ0dQGU8FHVgYDQAVAAAAAF5GDVZaBBtVB0MPDUZQBBoQUk4CRFEVGgAAAA0GSBJGBQYHUgUFT15cDQ4BHUQYSBIUQ01ZUg8uSEEVHKzfBkgHSFxBGU8XG0gEDVFdCxoRAQ2IsLba0uBVWk8FQ1xQHkNVFUwEWUEZSqzcEUULX0JQQ01ZUg8uSEEVCQcUB14ZWEBQGU8WHUMMQkBBCw0ZF15GDVdBShobFw0aTFtHD08WGkQJDUJaHx1VHkhKXl1cGE1ZUg8/Q1cVHgobB0hKSVcVGR8aAFlIARIXPwFVAlQATF9USkcaBw0aTEEVmvDt/QRIARIXPg5VBl8FWEFGD08RFw0eQltZDxsBFwFKWVMVCB0aAV4PDfGVSgsQHFkZDVZQShkaC0wNSBJQHk8BHUNKTlpUGAgQB19IARIXPwFVAkgfDVYSCx0SF0MeDV5cGxocFkhIARIXPg5VEUwYWVcVDkgcFkgEWVtBqcZXXg1IaVcVBg5VEEIEQ1cVAhoYF1gYDVdBSh8ZF0QEDVYSqcYbF18NRFcViPXUkLTPD28ZSk0TG0NIFxIXJgpVAEgZWVcVVU8hBw0GSBJRqcYWHVgcX1tHCxxVAVgYDUJZCwwQXA8X";
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
 /* ==================== */
@@ -866,18 +874,34 @@ function fillPol(li, k, withGot) {
 }
 /* --- la révélation du 25 --- */
 let ticketOn = false;
-function ticketHTML() {
+function ticketData() {
   const raw = atob(RV), key = "jour-j-25", bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i) ^ key.charCodeAt(i % key.length);
-  const r = JSON.parse(new TextDecoder().decode(bytes)), e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  return `<p class="tk-k">${e(r.k)}</p><p class="tk-t">${e(r.t)}</p><dl class="tk-rows">${r.rows.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join("")}</dl><p class="tk-sac">${e(r.sac)}</p><p class="tk-fin">${e(r.fin)}</p>`;
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const todoGet = () => { try { return JSON.parse(localStorage.getItem("pt-todo") || "[]"); } catch (e) { return []; } };
+function ticketHTML() {
+  const r = ticketData(), e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;"), ck = todoGet();
+  return `<p class="tk-k">${e(r.k)}</p><p class="tk-t">${e(r.t)}</p><dl class="tk-rows">${r.rows.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join("")}</dl>`
+    + (r.note ? `<p class="tk-note">${e(r.note)}</p>` : "")
+    + (r.todo ? `<p class="tk-h">${e(r.todo_t || "Ta to-do list")}</p><ul class="tk-todo">${r.todo.map((x, i) => `<li><label><input type="checkbox" data-i="${i}"${ck.includes(i) ? " checked" : ""}><span>${e(x)}</span></label></li>`).join("")}</ul><button type="button" class="tk-copy" id="tkCopy">Copier dans mes notes</button><span class="tk-ok" id="tkOk" role="status"></span>` : "")
+    + `<p class="tk-fin">${e(r.fin)}</p>`;
+}
+function ticketBind(t) {
+  t.addEventListener("change", e => { const c = e.target.closest("input[type=checkbox]"); if (!c) return; const i = +c.dataset.i, l = todoGet().filter(x => x !== i); if (c.checked) l.push(i); try { localStorage.setItem("pt-todo", JSON.stringify(l)); } catch (er) {} });
+  t.addEventListener("click", async e => {
+    if (!e.target.closest("#tkCopy")) return;
+    const r = ticketData(), text = "✈️ " + r.todo_t + "\n\n" + r.todo.map(x => "☐ " + x).join("\n"), ok = $("tkOk");
+    try { if (navigator.share) { await navigator.share({title: r.todo_t, text}); ok.textContent = "Envoyée ♥"; return; } } catch (er) { if (er && er.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(text); ok.textContent = "Copiée ♥ colle-la dans tes notes"; } catch (er) { ok.textContent = "Garde-la en capture d'écran ♥"; }
+  });
 }
 async function syncTicket(anim) {
   const want = isDone(DATES.length - 1) && NOW() >= TARGET;
   if (want === ticketOn) return; ticketOn = want;
   const t = $("ticket");
   if (!want) { t.hidden = true; t.innerHTML = ""; return; }
-  t.innerHTML = ticketHTML(); t.hidden = false;
+  t.innerHTML = ticketHTML(); t.hidden = false; if (!t.dataset.b) { t.dataset.b = "1"; ticketBind(t); }
   PINGonce("ticket", "Elle vient de découvrir le ticket du 25 🎟", {tag: "tada", prio: 5});
   if (anim) {
     t.scrollIntoView({behavior: "smooth", block: "center"});
@@ -1160,8 +1184,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n4";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n5";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1174,8 +1198,6 @@ function modal(title, text, buttons) {
 async function noticeCheck() {
   let seen = null; try { seen = localStorage.getItem("pt-notice"); } catch (e) {}
   const force = QS.has("notice");
-  /* tout premier passage d'une nouvelle utilisatrice (connexion faite dans cette session) : on mémorise sans rien afficher */
-  if (!seen && window.__fresh && !force) { try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {} return; }
   if (seen === NOTICE && !force) return;
   await modal("Du nouveau ✨", NOTICE_TXT[NOTICE] || NOTICE_TXT.n3, ["J'ai bien lu"]);
   try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {}
@@ -1202,7 +1224,7 @@ async function egg(id) {
     if (first && have.length === 5) {
       PING("🏆 Elle a trouvé les 5 secrets !", {tag: "tada", prio: 5});
       await wait(500);
-      await modal("Tu les as tous trouvés", "Cinq petits secrets, cachés rien que pour toi.\nPersonne d'autre ne les aurait trouvés.\nJ'ai hâte de te retrouver le 25. ♥", ["♥"]);
+      await modal("Tu les as tous trouvés", "Cinq petits secrets, cachés rien que pour toi.\nPersonne d'autre ne les aurait trouvés.\n" + (NOW() >= TARGET ? "Maintenant tu sais ce qui t'attend : j'ai hâte qu'on soit le 30. ♥" : "J'ai hâte qu'on soit le 25. ♥"), ["♥"]);
     }
   } finally { eggBusy = false; }
   return true;
@@ -1291,7 +1313,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213211807";
+  const V = "20261213220240";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
