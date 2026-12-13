@@ -724,6 +724,7 @@ async function tryLogin() {
     PING(`Essai n°${nTot} raté${hint ? " (indice « phrase » affiché)" : ""} · id « ${u.trim().slice(0, 40)} »${uOk ? " ✓" : ""} · mdp ${looksPhrase(p) ? `« ${p.trim()} »` : "(masqué : ressemble à un vrai mot de passe)"}${pOk ? " ✓" : ""}`, {tag: "key"});
     busy = false; return;
   }
+  window.__fresh = true;
   try { localStorage.setItem(KEY, window.__guest ? "g1" : ADMIN ? "a2" : "1"); } catch (e) {}
   document.activeElement && document.activeElement.blur();
   $("err").textContent = "";
@@ -1159,7 +1160,7 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n1";   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n2";   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1172,9 +1173,10 @@ function modal(title, text, buttons) {
 async function noticeCheck() {
   let seen = null; try { seen = localStorage.getItem("pt-notice"); } catch (e) {}
   const force = QS.has("notice");
-  if (!seen && !force) { try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {} return; }
+  /* tout premier passage d'une nouvelle utilisatrice (connexion faite dans cette session) : on mémorise sans rien afficher */
+  if (!seen && window.__fresh && !force) { try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {} return; }
   if (seen === NOTICE && !force) return;
-  await modal("Du nouveau ✨", "Pendant que tu dormais, j'ai retouché quelques petites choses pour toi… Tu verras bien. ♥", ["J'ai bien lu"]);
+  await modal("Du nouveau ✨", "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", ["J'ai bien lu"]);
   try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {}
 }
 
@@ -1288,7 +1290,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213185305";
+  const V = "20261213185805";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
