@@ -215,6 +215,14 @@ p{margin:0}
 @keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
 .pol.hasph.got .ph b{opacity:0}
 .inst{margin:16px auto 0;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(226,192,127,.45);background:rgba(226,192,127,.08);color:var(--gold);font:600 14px/1 "Work Sans",sans-serif;cursor:pointer}
+.mdl{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgba(20,4,12,.86)}
+.mdl[hidden]{display:none}
+.mdl-c{width:min(360px,100%);padding:30px 24px 24px;border-radius:24px;background:#fffaf6;color:var(--brown);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65);border:2px solid var(--gold)}
+.mdl-c .st{font-size:clamp(36px,10vw,44px);color:var(--wax);line-height:1.1}
+.mdl-c p.sd{margin-top:10px;font-family:"Caveat",cursive;font-size:22px;line-height:1.25;white-space:pre-line}
+.mdl-b{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.mdl-b .go{width:100%;font-size:28px}
+.mdl-b .gh{min-height:44px;border:0;background:none;color:#8a5a60;font:600 15px/1 "Work Sans",sans-serif;cursor:pointer}
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,4,12,.88)}
 .sheet[hidden]{display:none}
 .sheet-card{position:relative;width:min(440px,100%);max-height:94vh;overflow:auto;padding:28px 22px max(22px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fffaf6;color:var(--brown);text-align:center;box-shadow:0 -20px 50px rgba(0,0,0,.6)}
@@ -311,6 +319,7 @@ label.al-add{display:grid;place-items:center;margin:12px auto 0;width:min(320px,
   </div>
 </section>
 
+<div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlT"><div class="mdl-c"><p class="script st" id="mdlT"></p><p class="sd" id="mdlP"></p><div class="mdl-b" id="mdlB"></div></div></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
   <div class="sheet-card" id="sheetCard">
     <button class="x" id="sheetX" type="button" aria-label="Fermer">×</button>
@@ -1109,6 +1118,54 @@ function prepSecret() {
   hide.forEach(x => x.style.opacity = "0");
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
+/* ===== fenêtre modale (au milieu de l'écran) ===== */
+const NOTICE = "n1";   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+function modal(title, text, buttons) {
+  return new Promise(res => {
+    $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
+    buttons.forEach((b, i) => { const el = document.createElement("button"); el.type = "button"; el.className = i === 0 ? "go" : "gh"; el.textContent = b;
+      el.addEventListener("click", () => { mo($("mdl"), {opacity: [1, 0]}, {duration: .25}).then(() => { $("mdl").hidden = true; res(i); }); }); box.appendChild(el); });
+    $("mdl").hidden = false; mo($("mdl"), {opacity: [0, 1]}, {duration: .3});
+    mo($("mdl").firstElementChild, {scale: [.88, 1], y: [24, 0]}, {type: "spring", stiffness: 160, damping: 16});
+  });
+}
+async function noticeCheck() {
+  let seen = null; try { seen = localStorage.getItem("pt-notice"); } catch (e) {}
+  const force = QS.has("notice");
+  if (!seen && !force) { try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {} return; }
+  if (seen === NOTICE && !force) return;
+  await modal("Du nouveau ✨", "Pendant que tu dormais, j'ai retouché quelques petites choses pour toi… Tu verras bien. ♥", ["J'ai bien lu"]);
+  try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {}
+}
+
+/* ===== notifications du matin (web push) ===== */
+const VAPID_PUB = "BMWQKKRPXsaUXL9WVS_jCd7fog1gaL28IpiD-yuXbgKqOeXQIQmxSvWnuMAcHhsg1sfOtZ5E8SPfpo4cKl5pogQ", SUBHOOK = "https://ntfy.sh/om-sub-FiCevCzOVQ5JhMTJgMU";
+const u8 = b => { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function pushSync(force) {
+  if (!pushOK() || window.__guest || Notification.permission !== "granted") return;
+  let last = 0; try { last = +localStorage.getItem("pt-pushsent") || 0; } catch (e) {}
+  if (!force && Date.now() - last < 20 * 3600e3) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(VAPID_PUB)});
+    const r = await fetch(SUBHOOK, {method: "POST", body: JSON.stringify({sub: sub.toJSON(), role: ADMIN ? "a" : "m", dev: DEV}), headers: {Title: "abo", Priority: "1"}});
+    if (r.ok) localStorage.setItem("pt-pushsent", Date.now());
+  } catch (e) {}
+}
+async function pushAsk() {
+  if (!pushOK() || window.__guest || /[?&]debug\b/.test(location.search)) return;
+  if (Notification.permission === "granted") return pushSync();
+  if (Notification.permission !== "default") return;
+  let n = 0, last = 0; try { n = +localStorage.getItem("pt-pushn") || 0; last = +localStorage.getItem("pt-pusht") || 0; } catch (e) {}
+  if (n >= 3 || Date.now() - last < 20 * 3600e3) return;
+  try { localStorage.setItem("pt-pushn", n + 1); localStorage.setItem("pt-pusht", Date.now()); } catch (e) {}
+  const c = await modal("Un petit service ?", "Chaque jour, un nouvel indice t'attend. Veux-tu que je te prévienne dès qu'il arrive ? ♥", ["Oui, préviens-moi", "Plus tard"]);
+  if (c !== 0) return;
+  let perm = "denied"; try { perm = await Notification.requestPermission(); } catch (e) {}
+  if (perm === "granted") { await pushSync(true); toast("C'est noté, je te préviens ♥"); }
+}
+
 async function openSecret() {
   PINGonce("lettre", "Elle a lu la lettre jusqu'au bout et arrive sur les indices", {tag: "envelope"});
   if (opened) return; opened = true;
@@ -1130,6 +1187,8 @@ async function openSecret() {
   if (ready) { SFX.stamp(); const r = +ready.dataset.r || 0; mo(ready, {rotate: [r, r - 5, r + 5, r - 2, r], scale: [1, 1.12, 1]}, {duration: .8, delay: .3}); }
   if (deferredInstall && !STANDALONE) $("inst").hidden = false;
   mo([$("album"), document.querySelector(".foot")], {opacity: [0, 1], y: [16, 0]}, {duration: .6, delay: .4});
+  /* fenêtre « mise à jour » puis proposition de notifications */
+  setTimeout(async () => { try { await noticeCheck(); await wait(600); await pushAsk(); } catch (e) {} }, 2200);
   /* prépare l'IA en avance, en silence */
   setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) loadAI().catch(() => {}); }, 9000);
 }
@@ -1137,7 +1196,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213004434";
+  const V = "20261213164813";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
