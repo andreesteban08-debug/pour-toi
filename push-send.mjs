@@ -54,7 +54,7 @@ else if (REMIND === "true") jobs.push({ key: "test-r" + Date.now(), msg: REMIND_
 else {
   // nouvelle musique ajoutée à musiques.json : on prévient (entre 8h et 22h), la 1re fois on mémorise sans notifier
   if (known === null) known = tracks.map(t => t.fichier);
-  for (const t of tracks) if (!known.includes(t.fichier) && hour >= 8 && hour < 23) {
+  for (const t of tracks) if (!known.includes(t.fichier) && hour >= 8 && hour <= 23) {
     jobs.push({ key: "mus-" + t.fichier, not: "a", track: t.fichier,
       msg: { title: "Ouvre-moi", tag: "musique", body: t.demande ? `Ta musique « ${t.titre} » vient d'être ajoutée ♥` : `Une nouvelle musique t'attend : « ${t.titre} » ♥` } });
   }
