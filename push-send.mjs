@@ -23,8 +23,10 @@ const read = (f, fb) => { try { return fs.readFileSync(f, "utf8"); } catch { ret
 fs.mkdirSync("push", { recursive: true });
 let subs = {}; try { subs = dec(read("push/subs.enc", "").trim()); } catch {}
 let done = []; try { done = JSON.parse(read("push/done.json", "[]")); } catch {}
+let known = null; try { known = JSON.parse(read("push/known.json", "null")); } catch {}
+let tracks = []; try { tracks = JSON.parse(read("musiques.json", "[]")); } catch {}
 let sent = {}; try { sent = JSON.parse(read("push/sent.json", "{}")); } catch {}
-const before = JSON.stringify([subs, sent, done]);
+const before = JSON.stringify([subs, sent, done, known]);
 
 // 1. nouvelles inscriptions (déposées par l'appli sur un salon ntfy)
 try {
@@ -49,6 +51,12 @@ const jobs = [];
 if (TEST === "true") jobs.push({ key: "test-" + Date.now(), msg: { title: "Ouvre-moi", body: "Test ✓ les notifications marchent", tag: "test" }, only: "a" });
 else if (REMIND === "true") jobs.push({ key: "test-r" + Date.now(), msg: REMIND_MSG, only: "a" });
 else {
+  // nouvelle musique ajoutée à musiques.json : on prévient (entre 8h et 22h), la 1re fois on mémorise sans notifier
+  if (known === null) known = tracks.map(t => t.fichier);
+  for (const t of tracks) if (!known.includes(t.fichier) && hour >= 8 && hour < 22) {
+    jobs.push({ key: "mus-" + t.fichier, not: "a", track: t.fichier,
+      msg: { title: "Ouvre-moi", tag: "musique", body: t.demande ? `Ta musique « ${t.titre} » vient d'être ajoutée ♥` : `Une nouvelle musique t'attend : « ${t.titre} » ♥` } });
+  }
   if (CLUES.includes(today) && hour >= HOUR) jobs.push({ key: today, msg: MSG(today) });
   // rappel de 19h : seulement si l'indice du jour n'est pas validé (indice n° = position dans CLUES + 1)
   const ci = CLUES.indexOf(today);
@@ -64,8 +72,10 @@ for (const job of jobs) {
     catch (e) { console.log("échec", s.role, s.dev, e.statusCode); if (e.statusCode === 404 || e.statusCode === 410) delete subs[ep]; }
   }
   if (!job.key.startsWith("test-")) sent[job.key] = [...dn];
+  if (job.track && !known.includes(job.track)) known.push(job.track);
 }
 console.log(`${Object.keys(subs).length} abonné(s), jour ${today} ${hour}h, indices validés: [${done}], envoi: ${jobs.map(j => j.key).join(",") || "aucun"}`);
 
-if (JSON.stringify([subs, sent, done]) !== before) {
+if (JSON.stringify([subs, sent, done, known]) !== before) {
+  fs.writeFileSync("push/known.json", JSON.stringify(known));
   fs.writeFileSync("push/done.json", JSON.stringify(done)); fs.writeFileSync("push/subs.enc", enc(subs)); fs.writeFileSync("push/sent.json", JSON.stringify(sent)); }

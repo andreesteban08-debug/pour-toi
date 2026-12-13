@@ -47,6 +47,19 @@ p{margin:0}
 .musp button[aria-pressed=true] .eq i{animation:eq .9s ease-in-out infinite alternate}
 .musp .eq i:nth-child(2){animation-delay:-.3s}.musp .eq i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{to{height:100%}}
+.musp .mtabs{display:flex;gap:6px;margin:0 6px 6px;padding:3px;border-radius:12px;background:rgba(168,22,46,.07)}
+.musp .mtabs button{flex:1;min-height:36px;justify-content:center;padding:4px 8px;border-radius:9px;font-weight:600;font-size:14px;color:#8a5a60;text-align:center}
+.musp .mtabs button[aria-pressed=true]{background:#fff;color:var(--wax);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#musS{display:flex;flex-direction:column;gap:8px;padding:4px 8px 8px}
+#musS[hidden]{display:none}
+#musS label{font:400 14px/1.3 "Work Sans",sans-serif;color:#6b4046}
+#musS input{min-height:46px;padding:8px 12px;border:1.5px solid #e7c9c4;border-radius:12px;background:#fff;font:400 16px "Work Sans",sans-serif;color:var(--brown)}
+#musS input:focus{outline:2px solid var(--wax);outline-offset:1px}
+#musS button{justify-content:center;min-height:46px;border-radius:12px;background:var(--wax);color:#fff;font-weight:600;text-align:center}
+#musS button:disabled{opacity:.5}
+#sgM{min-height:18px;font:400 14px/1.3 "Caveat",cursive;font-size:19px;color:var(--wax)}
+#sgL{list-style:none;margin:0;padding:0;font:400 14px/1.3 "Work Sans",sans-serif;color:#6b4046}
+#sgL li{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-top:1px solid #f0dcd8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -54,7 +67,10 @@ p{margin:0}
 <canvas id="world" aria-hidden="true"></canvas>
 <canvas id="petals"></canvas>
 <button class="snd mus" id="mus" type="button" aria-label="Choisir la musique" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-<div class="musp" id="musP" hidden><p>Choisis notre musique</p><div id="musL"></div></div>
+<div class="musp" id="musP" hidden><p>Choisis notre musique</p>
+<div class="mtabs" role="tablist"><button type="button" data-t="l" aria-pressed="true">Playlist</button><button type="button" data-t="s" aria-pressed="false">Proposer</button></div>
+<div id="musL"></div>
+<form id="musS" hidden autocomplete="off"><label for="sgT">Une musique que tu aimerais entendre&nbsp;?</label><input id="sgT" type="text" maxlength="90" placeholder="Titre – artiste" enterkeyhint="send"><button type="submit" id="sgB">Envoyer ♥</button><span id="sgM" role="status"></span><ul id="sgL"></ul></form></div>
 <button class="snd" id="snd" type="button" aria-label="Couper ou remettre la musique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
 
 <!-- SCÈNE 1 · l'enveloppe -->
@@ -494,6 +510,29 @@ $("musL").addEventListener("click", e => {
   curTrack = b.dataset.id; try { localStorage.setItem("pt-mus", curTrack); } catch (err) {}
   audioOn(); renderTracks(); startMusic();
   setTimeout(() => { $("musP").hidden = true; $("mus").setAttribute("aria-expanded", "false"); }, 350);
+});
+/* --- proposer une musique --- */
+const SUG_K = "pt-sug", normT = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const sugGet = () => { try { return JSON.parse(localStorage.getItem(SUG_K) || "[]"); } catch (e) { return []; } };
+function sugRender() {
+  const l = sugGet().slice(-5).reverse(), have = TRACKS.map(x => normT(x.t));
+  $("sgL").innerHTML = l.map(s => { const n = normT(s.t.split(/[-–—]/)[0]); const ok = n.length >= 3 && have.some(h => h.includes(n) || (h.length >= 4 && n.includes(h))); return `<li><span>${s.t.replace(/</g, "&lt;")}</span><span>${ok ? "✓ ajoutée" : "⏳"}</span></li>`; }).join("");
+}
+document.querySelector(".mtabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const s = b.dataset.t === "s";
+  document.querySelectorAll(".mtabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  $("musL").hidden = s; $("musS").hidden = !s; if (s) { sugRender(); $("sgM").textContent = ""; }
+});
+$("musS").addEventListener("submit", e => {
+  e.preventDefault(); const v = $("sgT").value.trim().replace(/\s+/g, " ");
+  if (v.length < 2) return;
+  if (window.eggSug && window.eggSug(v)) { $("sgT").value = ""; return; }
+  const list = sugGet(), day = new Date().toDateString();
+  if (list.filter(s => new Date(s.ts).toDateString() === day).length >= 5) { $("sgM").textContent = "Doucement, 5 par jour max ♥"; return; }
+  if (list.some(s => normT(s.t) === normT(v))) { $("sgM").textContent = "Tu me l'as déjà demandée ♥"; return; }
+  list.push({t: v, ts: Date.now()}); try { localStorage.setItem(SUG_K, JSON.stringify(list.slice(-30))); } catch (err) {}
+  PING(`🎵 Elle propose une musique : « ${v} »`, {tag: "musical_note", prio: 4});
+  $("sgT").value = ""; $("sgM").textContent = "Reçu ♥ je te préviens dès qu'elle est ajoutée."; sugRender();
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { song.pause(); AC && AC.suspend && AC.suspend(); }
@@ -1139,6 +1178,52 @@ async function noticeCheck() {
   try { localStorage.setItem("pt-notice", NOTICE); } catch (e) {}
 }
 
+/* ===== petits secrets cachés (5) ===== */
+const EGGS = {
+  heure: ["13h12", "Il est 13h12.\nComme ton 13/12.\nTu ne regardes pas l'heure pour rien, toi. ♥"],
+  treize: ["Treize", "Treize fois… tu es du genre à insister.\nJ'adore ça chez toi. ♥"],
+  chut: ["Chut", "Garde le son.\nIl n'y a que toi qui l'entends, et ça me va très bien. ♥"],
+  secousse: ["Aïe", "Eh, doucement !\nJe suis fragile, moi. Mais bien content que tu me secoues un peu. ♥"],
+  jtm: ["Moi aussi", "Moi aussi.\nMais ce n'est pas une musique, ça. Enfin… pas encore. ♥"],
+};
+const eggGet = () => { try { return JSON.parse(localStorage.getItem("pt-eggs") || "[]"); } catch (e) { return []; } };
+let eggBusy = false;
+async function egg(id) {
+  if (eggBusy || window.__guest) return false;
+  const have = eggGet(), first = !have.includes(id);
+  eggBusy = true;
+  try {
+    if (first) { have.push(id); try { localStorage.setItem("pt-eggs", JSON.stringify(have)); } catch (e) {} PING(`🥚 Secret trouvé : « ${EGGS[id][0]} » (${have.length}/5)`, {tag: "egg", prio: 4}); }
+    SFX.chime && SFX.chime();
+    await modal(first ? "Un secret ✨" : EGGS[id][0], EGGS[id][1] + (first ? `\n\n(${have.length}/5)` : ""), ["♥"]);
+    if (first && have.length === 5) {
+      PING("🏆 Elle a trouvé les 5 secrets !", {tag: "tada", prio: 5});
+      await wait(500);
+      await modal("Tu les as tous trouvés", "Cinq petits secrets, cachés rien que pour toi.\nPersonne d'autre ne les aurait trouvés.\nJ'ai hâte de te retrouver le 25. ♥", ["♥"]);
+    }
+  } finally { eggBusy = false; }
+  return true;
+}
+window.eggSug = v => { if (/^(je\s*t.?aime|jtm|i\s*love\s*you|je\s*t.?adore)/i.test(v.replace(/[^\p{L}\p{N}\s']/gu, "").trim())) { egg("jtm"); return true; } return false; };
+let eggsOn = false;
+function eggsInit() {
+  if (eggsOn || window.__guest) return; eggsOn = true;
+  /* 1. à 13h12 pile (hh:mm), l'appli ouverte */
+  let lastMin = "";
+  setInterval(() => { if (document.hidden || eggBusy) return; const d = new Date(), k = d.getHours() + ":" + d.getMinutes(); if (k === lastMin) return; lastMin = k; if (d.getHours() === 13 && d.getMinutes() === 12) egg("heure"); }, 4000);
+  /* 2. treize taps rapprochés sur le compte à rebours / le titre */
+  const taps = []; const tgt = $("cd") || $("k1");
+  if (tgt) tgt.addEventListener("click", () => { const n = Date.now(); taps.push(n); while (taps.length && n - taps[0] > 9000) taps.shift(); if (taps.length >= 13) { taps.length = 0; egg("treize"); } });
+  /* 3. appui long (3 s) sur le bouton du son */
+  let hold; const sb = $("snd");
+  sb.addEventListener("pointerdown", () => { hold = setTimeout(() => egg("chut"), 3000); }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => sb.addEventListener(ev, () => clearTimeout(hold)));
+  /* 4. secouer le téléphone trois fois (là où le capteur est accessible sans demande) */
+  if ("DeviceMotionEvent" in window && typeof DeviceMotionEvent.requestPermission !== "function") {
+    let shakes = 0, lastS = 0;
+    addEventListener("devicemotion", e => { const a = e.accelerationIncludingGravity; if (!a) return; const m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0); const n = Date.now();
+      if (m > 38 && n - lastS > 350) { shakes = n - lastS < 1800 ? shakes + 1 : 1; lastS = n; if (shakes >= 4) { shakes = 0; egg("secousse"); } } });
+  }
+}
 /* ===== notifications du matin (web push) ===== */
 const VAPID_PUB = "BMWQKKRPXsaUXL9WVS_jCd7fog1gaL28IpiD-yuXbgKqOeXQIQmxSvWnuMAcHhsg1sfOtZ5E8SPfpo4cKl5pogQ", SUBHOOK = "https://ntfy.sh/om-sub-FiCevCzOVQ5JhMTJgMU";
 const u8 = b => { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
@@ -1195,6 +1280,7 @@ async function openSecret() {
   mo([$("album"), document.querySelector(".foot")], {opacity: [0, 1], y: [16, 0]}, {duration: .6, delay: .4});
   /* fenêtre « mise à jour » puis proposition de notifications */
   setTimeout(async () => { try { await noticeCheck(); await wait(600); await pushAsk(); } catch (e) {} }, 2200);
+  setTimeout(eggsInit, 4000);
   /* prépare l'IA en avance, en silence */
   setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) loadAI().catch(() => {}); }, 9000);
 }
@@ -1202,7 +1288,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213184427";
+  const V = "20261213185305";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
