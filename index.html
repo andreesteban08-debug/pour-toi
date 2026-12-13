@@ -378,7 +378,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "+MWWTiYdHgvo6oc750K/ldjjwA8Qf2UK2ZGSQoqpwzWajG70xHCnwl2IOuVlTBfv6n4+UEpRsl+PKD09gziBTSjUA7AVBxxMj4yC+u7V8Mj9Wz5WSIX8gZ7FUEbiRedhkdUhXYYOE7er2HTcscu/sgO4tAgQ1hkIO/xDIMbU7d7JO1Xm3rS6/zBRwqcU2vDDWIuxd9tL3811aTwsb6uAvqF7F836WXsQMWYMW+p7k4FrEcsFgHcAOT+1GTwHNkjE8B7EpYcFwo+YfWV+5WbbjwSNQ5/hpt+3cDmGLyYQlT+R5X6XsL5oe8LDqdTLzS9AMfYjKOUyCZGBnx3xOKgaNW+ZPi26VYQRVtFC5ITLblMXJBt5ctML9MoOhef8VQvdP24MOtBcXxkYngjJ5HKnRcHNr/hUwz59SzvKV/YMsHQJ/SpzVW1bxgn3DBkyeE/rGDJChuSEukzEPgM2VzMxtAu8LHMsWog05l5w6nnlyhvsSEaTrvYVdHrp9JHiNVczoFP2j7xKHAGPMJu0CEtvEGazt3Q2O2eSW/S098Llc3dF4M0vOGhPayBJkPL988LIHNrZtFjs/1SdZXhQsY9iJCgLPZ7B8JYobgG8dFyk8QP8SWntHbK8tBIlqTh29F6uFAm9x4Iv5/5xGxx3JaZQz81JO4kMAId8ZYQDAsHkkX2WXZfVXi9MNFrRVYdFzn0JoZzf+AIY0mhb12kXIVW2/ZrdXAsHtpcUATaDVStJt5EUv3X+knsXvp2n/8/aT/57Y6jzkAhZl1HiukZwymU5v1o3x95yF276e0XpfNGwLsTZTnRVF69tghMGreoCwNZPD2Lgg8lMLYdl5NMIcR3lmGhOxGpy6Zdfhwsy3ZQ6bmhVPQL840YjIxRpUkf8EJawPqvDs85hV/lLwjrmmDleY21XNH38Lok+y2YV29eeE1GKRs0MX6Ub/3/jzRUdHyHIP3OSug9gwSsbQj2zjoznwP605R0MZMD5sSQHKBtMdsiS9pa4PSJGSVKkQB3qrhL5vZx/cel5PdBhvIAzblkl8SIMFsdldmuNrOR23wYJtDpuI523CsYPfZeOGeQYx7oQIQuT9rrgf3+3bJtnLTa5vjGODpIhuksr80y41dMeryEwSnDvm2O0CGL1i+igqVmUzE1xlzYogk8vO4ORbgj8unZnXA3ExqK1Z5L3SX03YpA8XTixzgBZ7TUe7kjdYp7jpJGIzlv2uwU+ahVz/n5iPwYR1vnVjU24TrP0TTXgG/h6qu3b2IZ3hUu5aUjqb767IwSTnes+aXSWzNMX", RVM = "g";
+const RV = "keG1eE8YTsFzHuxHmzEAw1F728aE1/FQRYe11JH9CJwVuZRNcsOz11odSN0v9dtAGJv2dQOPVIH3xKiM0oTf8ET6VXsu3JcOWNVjasd3GzgX/TXvVMULiaci5Bd5nExr76fem2Rig63S3AOGukCi/zw0Hgl6htZBuQ/nLQqXfL5Imd6GzCbK2ZeeosotuSmMYM4uNs28X52AuTUMgHK+D/1wKgKQ5oyvGqgWl7nQ8hh0F2WMS6fhm385rR+FpJDnYMFeHeSkRtyw9idXVdGarrdTKFE5h+R8Aerpgj+QAI3Pa89YcvgSJi85IH4FhvAtsDYBduBQsHmq+LooOlbIfn7vaNwe5QWCyKXGQVAu3KEn67u50kkGKyItl7utUctuJIVOQaxQA3ZvHwaOxbi7BLyTT93y7+uHC3eHT6Ou6GCknL504zN+8ip0YEJOvRvexve3VDNI1CN0xdWQiOYuMkuS+YY9+pAMoD0Q1ftUVtKm556hXvCNaZBQoJ8rn0zfsqzF4sLRVdouOryNbNn4gAsaXxCOxfCeB1trxf4dnHeTI0pFlCZy6AoEfL7UJubB2bnqHei3cRMTqTPJ+X7JeVYAk5lEtFL4DRildFuPes/TkdPMbW8BUebatbQLcA3rZD+/90GTHtD1fN0UZ9f+n2vvUxS6bSlB3rFkprTTbl0B73iT/RCnSVG5Ja7jAPTuiNFitomf9I7N786BilCKeWS/X2JN0UYaRUtIfJIxccercGQadw7N5fRswfJLREjjjc0CmhoNm68pQowqtFCt+o68izeHrYg8kpL7oC0bAZcOFEc9HoEta9HGDUpkHbNijzFhCoKheInRknYi8wTOFaGqT3Z8LkGyX5N7iSj/E0uaX8PdDhCj4T+QB1jMkKpnNxJCr7/K/q8Aj2Zct/VWVAi4lg7GmHorGEqiaKWAECX9EAEcEQceZ3HjaDQB3wR+wHlHcVRZ2RuOIAONjvk4oVZyJBHeg/RwtG5e0zHubY8/ONRzSx0HM6x3xBd9A+Tz7yPln/ZmjOmYFPSLkF7FMP1qSoVBLvhvcK2kiwKd69mmoCwzV37o1txAMdNeVdegWMdXBcrRzcov2QmRNvQGKti/zpNgU152jwVC95OKPBI6iYtFXtUm0gzph3P8As4PCm8HcVvd09r5Dhio8Gzg1agLU58zvd6+sHoMBO4bBk5cSlir8d1JteYjyP4y3EtuNgNEo5xAZkZno1bQzp0a9OqwW4k+oP0SHdcA2i7haHOx19KMBLw08krwBEsCZUsQmmQrnLTt5DZIrlcr", RVM = "g";
 try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -1229,8 +1229,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n8";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n9";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1316,7 +1316,7 @@ async function pushSync(force) {
     const ep = sub.endpoint || "";
     if (!force && !fresh && ep === ep0 && Date.now() - last < 20 * 3600e3) return;
     const r = await fetch(SUBHOOK, {method: "POST", body: JSON.stringify({sub: sub.toJSON(), role: ADMIN ? "a" : "m", dev: DEV}), headers: {Title: "abo", Priority: "1"}});
-    if (r.ok) { localStorage.setItem("pt-pushsent", Date.now()); localStorage.setItem("pt-pushep", ep); if (fresh) localStorage.setItem("pt-pushv", "3"); PING("🔔 Notifs : abonnement envoyé ✓ (…" + ep.slice(-6) + ")", {tag: "bell", prio: 2}); }
+    if (r.ok) { localStorage.setItem("pt-pushsent", Date.now()); localStorage.setItem("pt-pushep", ep); if (fresh) localStorage.setItem("pt-pushv", "3"); PING("🔔 Notifs : abonnement envoyé ✓ (" + (ep.split("/")[2] || "?") + " …" + ep.slice(-6) + ")", {tag: "bell", prio: 2}); }
     else PING("🔔 Notifs : envoi de l'abonnement refusé (" + r.status + ")", {tag: "warning", prio: 3});
   } catch (e) { PING("🔔 Notifs : échec de l'abonnement — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); }
 }
@@ -1325,28 +1325,38 @@ function markDone(k) {
   if (window.__guest) return;
   try { fetch(SUBHOOK, {method: "POST", keepalive: true, body: JSON.stringify({done: k, role: ADMIN ? "a" : "m"}), headers: {Title: "ok", Priority: "1"}}).catch(() => {}); } catch (e) {}
 }
+function pushBtn(show) {
+  let el = document.getElementById("pushbtn");
+  if (!show) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement("button"); el.id = "pushbtn"; el.type = "button"; el.textContent = "🔔 Activer les notifs";
+  el.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:12px 20px;border-radius:999px;border:1px solid rgba(226,192,127,.7);background:#3a0f27;color:#f3d9a4;font:600 15px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+  el.addEventListener("click", () => {
+    let pr; try { pr = Notification.requestPermission(); } catch (e) { PING("🔔 Notifs : demande impossible — " + e.message, {tag: "warning", prio: 3}); return; }
+    PING("🔔 Notifs : elle a touché le bouton, demande affichée…", {tag: "bell", prio: 2});
+    Promise.resolve(pr).then(async p2 => {
+      PING("🔔 Notifs : réponse = " + p2, {tag: "bell", prio: 2});
+      if (p2 === "granted") { pushBtn(false); await pushSync(true); toast("C'est noté, je te préviens ♥"); }
+      else if (p2 === "denied") { pushBtn(false); await modal("Un petit service ?", "Les notifications sont bloquées pour l'appli. Pour que je puisse te prévenir de chaque nouvel indice, réactive-les : appui long sur l'icône de l'appli → Infos → Notifications → Autoriser. ♥", ["D'accord"]); }
+    });
+  });
+  document.body.appendChild(el);
+}
 async function pushAsk() {
   if (window.__guest || /[?&]debug\b/.test(location.search)) return;
-  if (!pushOK()) { PING("🔔 Notifs : ce navigateur ne gère pas les notifications", {tag: "warning", prio: 2}); return; }
+  const ua = navigator.userAgent, nav = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : "autre", app = matchMedia("(display-mode: standalone)").matches ? "appli installée" : "onglet";
+  if (!pushOK()) { PING("🔔 Notifs : ce navigateur ne gère pas les notifications (" + nav + ", " + app + ")", {tag: "warning", prio: 2}); return; }
   const perm = Notification.permission;
-  try { const lt = +localStorage.getItem("pt-pdiag") || 0; if (Date.now() - lt > 300e3) { localStorage.setItem("pt-pdiag", Date.now()); const ua = navigator.userAgent, nav = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : "autre", app = matchMedia("(display-mode: standalone)").matches ? "appli installée" : "onglet"; PING("🔔 Notifs : " + ({granted: "autorisées", denied: "BLOQUÉES", default: "pas encore demandées"}[perm] || perm) + " (" + nav + ", " + app + ")", {tag: "bell", prio: 2}); } } catch (e) {}
-  if (perm === "granted") return pushSync();
+  PING("🔔 Notifs : " + ({granted: "autorisées", denied: "BLOQUÉES", default: "pas encore demandées"}[perm] || perm) + " (" + nav + ", " + app + ")", {tag: "bell", prio: 2});
+  if (perm === "granted") { pushBtn(false); return pushSync(); }
   if (perm === "denied") {
     let ld = 0; try { ld = +localStorage.getItem("pt-pushden") || 0; } catch (e) {}
     if (Date.now() - ld < 20 * 3600e3) return;
     try { localStorage.setItem("pt-pushden", Date.now()); } catch (e) {}
-    await modal("Un petit service ?", "Tes notifications sont coupées pour l'appli. Pour que je puisse te prévenir de chaque nouvel indice, réactive-les : appui long sur l'icône de l'appli → Infos → Notifications. ♥", ["D'accord"]);
+    await modal("Un petit service ?", "Tes notifications sont coupées pour l'appli. Pour que je puisse te prévenir de chaque nouvel indice, réactive-les : appui long sur l'icône de l'appli → Infos → Notifications → Autoriser. ♥", ["D'accord"]);
     return;
   }
-  let n = 0, last = 0, v = ""; try { n = +localStorage.getItem("pt-pushn") || 0; last = +localStorage.getItem("pt-pusht") || 0; v = localStorage.getItem("pt-pushask") || ""; } catch (e) {}
-  if (v === "2" && (n >= 3 || Date.now() - last < 20 * 3600e3)) return;
-  try { localStorage.setItem("pt-pushask", "2"); localStorage.setItem("pt-pushn", n + 1); localStorage.setItem("pt-pusht", Date.now()); } catch (e) {}
-  const c = await modal("Un petit service ?", "Chaque jour, un nouvel indice t'attend. Veux-tu que je te prévienne dès qu'il arrive ? ♥", ["Oui, préviens-moi", "Plus tard"]);
-  if (c !== 0) return;
-  let p2 = "denied"; try { p2 = await Notification.requestPermission(); } catch (e) {}
-  PING("🔔 Notifs : réponse à l'autorisation = " + p2, {tag: "bell", prio: 2});
-  if (p2 === "granted") { await pushSync(true); toast("C'est noté, je te préviens ♥"); }
-  else PING("🔔 Notifs : elle a refusé l'autorisation (" + p2 + ")", {tag: "warning", prio: 2});
+  pushBtn(true);
 }
 
 async function openSecret() {
@@ -1380,7 +1390,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213232020";
+  const V = "20261213233027";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {

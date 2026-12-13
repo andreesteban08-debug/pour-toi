@@ -38,7 +38,8 @@ try {
       const s = m && m.sub;
       if (!s || !s.endpoint || !s.keys) continue;
       const host = new URL(s.endpoint).hostname;
-      if (new URL(s.endpoint).protocol !== "https:" || !HOSTS.some(h => h.test(host))) continue;
+      if (new URL(s.endpoint).protocol !== "https:") continue;
+      if (!HOSTS.some(h => h.test(host))) console.log("service de push non habituel accepté :", host);
       subs[s.endpoint] = { sub: s, role: m.role === "a" ? "a" : "m", dev: String(m.dev || "").slice(0, 8) };
     } catch {}
   }
