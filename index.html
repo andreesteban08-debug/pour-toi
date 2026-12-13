@@ -378,7 +378,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "pZq10PVpohIbQ+hcHI84b3IKH/1jsSSC6Si2usaNp1OU+R9lv04SeOPOx90wlvyFEQi1G7oREBWpF3AhzeeKYxzptRB+RIn1hkkDB0WuL5P+LjajFgMzBKb1gsSHBqjrv9Ci3FOMVkDIFWjm82Ugy+uQp4S6tYNr1sFw+kd1X5fX6MXY8o8gb9aSv9N+Y2pEpWycvnss5PKYKTradjZ9fwFZzvolAFZ2NdHBrgWA1DjbXIUqTSeJ5O838lOy4LsbDizV/Jwj67rSn7ExdGQbwkIF3lBt2XsqGuZ8HtVxO7yKPC0A6n9BQNYKYWy2L9yhVOBujFtb8n274F63H/EPTJirybO9bQv8Sqdynz9g3TCIWZ6JSYNfslWdsfzBZABNAREZb/Yl29x4iQGYSoPLC3C56bYIYIm02Yxlj546w7iPnS7DDxy7IA58c6hEnRhmBiw8rhQRXAo8KequNKbugxqRUbplHfAy3IqPVsjRVuKASR5I7AK2iOoyU388TKD9j20/TAmxf4Kf8otik8hQgyg4RjCBVCQvnEVUGCUH6GVvFxAK9RXutE+hQnnCkLjYiQC0rxf4R+FFmmWRfoWadUOOe2LqE2vsen7IQmBEOWWbXsE0ryDtvBX64465aeDH1xYFOviL+wkJLjzYcrX9ImSoTcDBokxQeLeC+QJUT9VwcJOZUaxbVJZlEoXRQ+X8ou1RAwaGH5/B/EVOrbwgTp5ngYx1P5r0CL5IlVjFYxRbWQ3zFGcie30XJx1huUlH4uzJxnplZAKAEiZRPfczyjWvIBDS2RDN4Q4Ypa+4esCpsWhxmQJIjbiOezc8OvbwwF0XUad2lrYVfLZ7tg2h/ifMpemrvAEj2zNwBt3qZxZ8HhGe/wjy7smq6BdUt2H730j2JoBdOCpn2RdKAXJW1KAV1e7chRcYXZw5UHsT1Tll1/KbMTBxDTgJ98ZQQ9IwnGAqOHnGXAJ/VMw9ovpfoU1+ERKqF88cim2oGVxVNYVIzRaYp5gNhXjvIWntdBk83CG1hON2k0WXsPFB0LZ6m2b3hfPRML/5wOYiqb6C5TkbIruJod/Lfd6HgwiJGmnrflfnnKggAzgjNtzILBObYQcHl8cPbywlJMWiF9wjjyAxUzUaLvUP4w6GnnBMoAQoyLe/DHIVaSAV4I3nG/8uCk3bC+i/+xcUmfcuS2LoMy3389wYzkizD10CmIuEyaSX6kHC1xnGdYsHT0iDOQv/RxQ4WP1Td8Sp150UgX+GO0CtkGP2NfBifLcyI02B0QsZ9mpy9RQr8aurplX7", RVM = "g";
+const RV = "+MWWTiYdHgvo6oc750K/ldjjwA8Qf2UK2ZGSQoqpwzWajG70xHCnwl2IOuVlTBfv6n4+UEpRsl+PKD09gziBTSjUA7AVBxxMj4yC+u7V8Mj9Wz5WSIX8gZ7FUEbiRedhkdUhXYYOE7er2HTcscu/sgO4tAgQ1hkIO/xDIMbU7d7JO1Xm3rS6/zBRwqcU2vDDWIuxd9tL3811aTwsb6uAvqF7F836WXsQMWYMW+p7k4FrEcsFgHcAOT+1GTwHNkjE8B7EpYcFwo+YfWV+5WbbjwSNQ5/hpt+3cDmGLyYQlT+R5X6XsL5oe8LDqdTLzS9AMfYjKOUyCZGBnx3xOKgaNW+ZPi26VYQRVtFC5ITLblMXJBt5ctML9MoOhef8VQvdP24MOtBcXxkYngjJ5HKnRcHNr/hUwz59SzvKV/YMsHQJ/SpzVW1bxgn3DBkyeE/rGDJChuSEukzEPgM2VzMxtAu8LHMsWog05l5w6nnlyhvsSEaTrvYVdHrp9JHiNVczoFP2j7xKHAGPMJu0CEtvEGazt3Q2O2eSW/S098Llc3dF4M0vOGhPayBJkPL988LIHNrZtFjs/1SdZXhQsY9iJCgLPZ7B8JYobgG8dFyk8QP8SWntHbK8tBIlqTh29F6uFAm9x4Iv5/5xGxx3JaZQz81JO4kMAId8ZYQDAsHkkX2WXZfVXi9MNFrRVYdFzn0JoZzf+AIY0mhb12kXIVW2/ZrdXAsHtpcUATaDVStJt5EUv3X+knsXvp2n/8/aT/57Y6jzkAhZl1HiukZwymU5v1o3x95yF276e0XpfNGwLsTZTnRVF69tghMGreoCwNZPD2Lgg8lMLYdl5NMIcR3lmGhOxGpy6Zdfhwsy3ZQ6bmhVPQL840YjIxRpUkf8EJawPqvDs85hV/lLwjrmmDleY21XNH38Lok+y2YV29eeE1GKRs0MX6Ub/3/jzRUdHyHIP3OSug9gwSsbQj2zjoznwP605R0MZMD5sSQHKBtMdsiS9pa4PSJGSVKkQB3qrhL5vZx/cel5PdBhvIAzblkl8SIMFsdldmuNrOR23wYJtDpuI523CsYPfZeOGeQYx7oQIQuT9rrgf3+3bJtnLTa5vjGODpIhuksr80y41dMeryEwSnDvm2O0CGL1i+igqVmUzE1xlzYogk8vO4ORbgj8unZnXA3ExqK1Z5L3SX03YpA8XTixzgBZ7TUe7kjdYp7jpJGIzlv2uwU+ahVz/n5iPwYR1vnVjU24TrP0TTXgG/h6qu3b2IZ3hUu5aUjqb767IwSTnes+aXSWzNMX", RVM = "g";
 try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -1229,8 +1229,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n7";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n8";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1303,7 +1303,14 @@ async function pushSync(force) {
   let last = 0, pv = "", ep0 = ""; try { last = +localStorage.getItem("pt-pushsent") || 0; pv = localStorage.getItem("pt-pushv") || ""; ep0 = localStorage.getItem("pt-pushep") || ""; } catch (e) {}
   const fresh = pv !== "3"; /* une fois : on renouvelle l'abonnement (l'ancien était expiré côté serveur de push) */
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const tmo = ms => new Promise(r => setTimeout(() => r(null), ms));
+    let reg = await Promise.race([navigator.serviceWorker.ready, tmo(6000)]);
+    if (!reg) {
+      PING("🔔 Notifs : service worker pas prêt, je le réinstalle…", {tag: "warning", prio: 2});
+      try { await navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}); } catch (e) { PING("🔔 Notifs : échec installation service worker — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); return; }
+      reg = await Promise.race([navigator.serviceWorker.ready, tmo(10000)]);
+      if (!reg) { PING("🔔 Notifs : service worker toujours pas prêt (navigateur ?)", {tag: "warning", prio: 3}); return; }
+    }
     if (fresh) { const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} } }
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(VAPID_PUB)});
     const ep = sub.endpoint || "";
@@ -1322,7 +1329,7 @@ async function pushAsk() {
   if (window.__guest || /[?&]debug\b/.test(location.search)) return;
   if (!pushOK()) { PING("🔔 Notifs : ce navigateur ne gère pas les notifications", {tag: "warning", prio: 2}); return; }
   const perm = Notification.permission;
-  try { const lt = +localStorage.getItem("pt-pdiag") || 0; if (Date.now() - lt > 1800e3) { localStorage.setItem("pt-pdiag", Date.now()); PING("🔔 Notifs : " + ({granted: "autorisées", denied: "BLOQUÉES", default: "pas encore demandées"}[perm] || perm), {tag: "bell", prio: 2}); } } catch (e) {}
+  try { const lt = +localStorage.getItem("pt-pdiag") || 0; if (Date.now() - lt > 300e3) { localStorage.setItem("pt-pdiag", Date.now()); const ua = navigator.userAgent, nav = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : "autre", app = matchMedia("(display-mode: standalone)").matches ? "appli installée" : "onglet"; PING("🔔 Notifs : " + ({granted: "autorisées", denied: "BLOQUÉES", default: "pas encore demandées"}[perm] || perm) + " (" + nav + ", " + app + ")", {tag: "bell", prio: 2}); } } catch (e) {}
   if (perm === "granted") return pushSync();
   if (perm === "denied") {
     let ld = 0; try { ld = +localStorage.getItem("pt-pushden") || 0; } catch (e) {}
@@ -1337,6 +1344,7 @@ async function pushAsk() {
   const c = await modal("Un petit service ?", "Chaque jour, un nouvel indice t'attend. Veux-tu que je te prévienne dès qu'il arrive ? ♥", ["Oui, préviens-moi", "Plus tard"]);
   if (c !== 0) return;
   let p2 = "denied"; try { p2 = await Notification.requestPermission(); } catch (e) {}
+  PING("🔔 Notifs : réponse à l'autorisation = " + p2, {tag: "bell", prio: 2});
   if (p2 === "granted") { await pushSync(true); toast("C'est noté, je te préviens ♥"); }
   else PING("🔔 Notifs : elle a refusé l'autorisation (" + p2 + ")", {tag: "warning", prio: 2});
 }
@@ -1372,8 +1380,8 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213231246";
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
+  const V = "20261213232020";
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
       const r = await fetch("version.json?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) return;
