@@ -369,7 +369,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRB0AxdYHkgZAHBUAwEGUHBGDWkXLqzcAkwYWRAZSk0GE0APSVsVU08fE0McRFdHSDJZUnZIf1dBBRoHUAFKD1ZcBw4bEUUPDQMFSgUUHFsDSEAXNzJZUg8ZTFEXUE9XNkwEXhJBBQFVAUwJDQgVHgAbUkALRF5ZBRtZUlkLDVBHBRwGFw2pjRJRDwEBAQ0OSBJDBRYUFUhKSEYVHwEQUlkPQ0dQSgwdG05KXV1AGE8ZFw0ZQltHSp/q6qJIARIXDAYbUBdKD35QSh0QAVkPDQ0VPhpVHkhKSfGcCQAABF8DX1NGShwAAA0aQVNWD0FXDw==";
+const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRB0AxdYHkgZAHBUAwEGUHBGDWkXLqzcAkwYWRAZSk0GE0APSVsVWV9VGEwEW1tQGE0oXg0xD2BQHgAAAA9GDRBRAwIUHE4CSBIGW08fE0McRFdHSDIoXg1IXlNWSFVVUGkLQ0EVHgAbUl4LThIPShsaHA0HTFtZBgABXg0eTBJXGAAGAUhK7pIVDgobBl5KSVcVHAAME0oPDVdBShobFw0eSFxAD08WGkQJDUJaHx1VHkhKXl1cGE+F7bXlDx4VSAkcHA9QDRB5D08HF14eSBIKSjsAUkEPDVb2wwwaB1sYREBUGU8GB19KXV5UCQpbUFA=";
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
 /* ==================== */
@@ -1160,8 +1160,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n3";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n4";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1183,11 +1183,11 @@ async function noticeCheck() {
 
 /* ===== petits secrets cachés (5) ===== */
 const EGGS = {
-  heure: ["13h12", "Il est 13h12.\nComme ton 13/12.\nTu ne regardes pas l'heure pour rien, toi. ♥"],
-  treize: ["Treize", "Treize fois… tu es du genre à insister.\nJ'adore ça chez toi. ♥"],
-  chut: ["Chut", "Garde le son.\nIl n'y a que toi qui l'entends, et ça me va très bien. ♥"],
-  secousse: ["Aïe", "Eh, doucement !\nJe suis fragile, moi. Mais bien content que tu me secoues un peu. ♥"],
-  jtm: ["Moi aussi", "Moi aussi.\nMais ce n'est pas une musique, ça. Enfin… pas encore. ♥"],
+  coeur: ["Mon cœur", "Sept fois que tu cliques dessus… 😏\nÀ ce stade, autant que tu me dises\ncomment tu veux que je t'appelle au lit."],
+  treize: ["Treize", "Treize claques… 😏\nTu aimes ça quand ça tape fort, hein ?\nGarde cette énergie : je sais exactement où je te rendrai la pareille."],
+  chut: ["Chut", "Ce son que tu fais quand je te touche là où il faut…\nJ'en rêve. 😏\nGarde-le pour moi, je viendrai le chercher moi-même."],
+  secousse: ["Aïe", "Tu sais secouer, toi… 😏\nContinue comme ça et je te promets de te le rendre,\navec les mains, et sans le téléphone entre nous."],
+  jtm: ["Moi aussi", "Moi aussi, je t'aime.\nMais ce n'est pas une musique, ça. ♥"],
 };
 const eggGet = () => { try { return JSON.parse(localStorage.getItem("pt-eggs") || "[]"); } catch (e) { return []; } };
 let eggBusy = false;
@@ -1211,9 +1211,9 @@ window.eggSug = v => { if (/^(je\s*t.?aime|jtm|i\s*love\s*you|je\s*t.?adore)/i.t
 let eggsOn = false;
 function eggsInit() {
   if (eggsOn || window.__guest) return; eggsOn = true;
-  /* 1. à 13h12 pile (hh:mm), l'appli ouverte */
-  let lastMin = "";
-  setInterval(() => { if (document.hidden || eggBusy) return; const d = new Date(), k = d.getHours() + ":" + d.getMinutes(); if (k === lastMin) return; lastMin = k; if (d.getHours() === 13 && d.getMinutes() === 12) egg("heure"); }, 4000);
+  /* 1. sept taps rapprochés sur « Mon Cœur » */
+  const nt = []; const nm = $("name");
+  if (nm) nm.addEventListener("click", () => { const n = Date.now(); nt.push(n); while (nt.length && n - nt[0] > 6000) nt.shift(); if (nt.length >= 7) { nt.length = 0; egg("coeur"); } });
   /* 2. treize taps rapprochés sur le compte à rebours / le titre */
   const taps = []; const tgt = $("cd") || $("k1");
   if (tgt) tgt.addEventListener("click", () => { const n = Date.now(); taps.push(n); while (taps.length && n - taps[0] > 9000) taps.shift(); if (taps.length >= 13) { taps.length = 0; egg("treize"); } });
@@ -1291,7 +1291,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213190543";
+  const V = "20261213211807";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
