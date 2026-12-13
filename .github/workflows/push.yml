@@ -1,0 +1,36 @@
+name: Notifications du matin
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Envoyer une notification de test aux appareils admin"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: push
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund web-push
+      - run: node push-send.mjs
+        env:
+          VAPID_PUBLIC: "BMWQKKRPXsaUXL9WVS_jCd7fog1gaL28IpiD-yuXbgKqOeXQIQmxSvWnuMAcHhsg1sfOtZ5E8SPfpo4cKl5pogQ"
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          SUBTOPIC: "om-sub-FiCevCzOVQ5JhMTJgMU"
+          TEST: ${{ github.event.inputs.test }}
+      - name: Sauvegarder l'état
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add push
+          git diff --cached --quiet || (git commit -m "push: état" && git pull --rebase -q && git push -q)
