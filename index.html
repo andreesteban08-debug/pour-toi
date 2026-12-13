@@ -378,7 +378,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "EU0eUBdKD35QSgUaB19KZxJQGRtVE18YRET2w01ZUg8eDwgVSDsAUl0LX0EVDwFVBUgPRh9QBAtVE1sPThJYBQZVkLTPDx4VSB0aBV5IFxJuMU0xF14eRFxUHgYaHA9GDRBhH08QAQ0JSFxGqcYQUkEPDUFUHAAcAA2aspWlSDJZUnZIafGcGg4HBg9GDRBGCwIQFkRKHgIVAA4bBEQPXxJUH08YE1kDQxBoRk8uUH8PWV1AGE1ZUg8ORF9UBAwdFw1ZHBJfCwEDG0gYDVNAShwaG19IcG8ZSk0bHVkPDwgVSCxSsYQeTFtBSh8HsYQcWBJZDxxVSw0PWRIEWkNVH0wDXhJBC08WHUAa7ptBAxscHUNKSFwVC08RsYQJRFb2w08UB1kYSF9QBBuX8otK3a2tzk1ZUg8eQlZaNRtXSA1IeVMVHgBYFkJKQVtGHk1ZUg8eQlZaSFVVKQ8+QlwVBw4cHkEFWRJRD08XE0QEDRpBH08bVUgEDVNAGA4GUl0LXhJXDxwaG0NKTERQCU8YHURGDV9UAxxVFkgCQkBGRk8GGw2asqq6Q01ZUg8uSBJEHwAcUkAPDUJZCwYHFw2asqarSENVUGkPXhJBDwEAF15KXV1AGE9HUkcFWEBGRk8RHUMeDUdbD08BF0MfSBJWAgYWUl0FWEAVBgpVAUIDXxIdBQ0ZG0oLWV1cGApVUwRIARIXLgoGUluph0ZQBwobBl5KT1tQBE8WGkwfSUEViPLxnZXlDRpXBQEbF1lGDVVUBBsGXg2phFFdCx0FFwRIARIXLgoGUk4CTEdGGRoHF15KTl1bDAAHBkwIQVdGRk8QBg0fQ1cVGg4cAEhKTlpcCU8FHVgYDV5QShwaG19IARIXPwEQUlkPQ0dQSgsQUl4aQkBBSENVUHgEDUJMAA4YEw1CQkcVGg4GUt31tb0cSENVUHkLDUZHBRoGAUhKSVcVHgAcHkgeWVcZShsUUk8YQkFGD0+20g0OSFxBGU8RFw0cQktUDQpVF1lKWV1bSgwdE18NSEdHSENVUHgEDUJQH08RVUwYSldbHk8ZG1wfRFZQSENVUHkLDVFUGBsQUklNRFZQBBscBu7DDx4VSCsQUkELDVBaBAEQUkUfQFdAGE8QBg0aQVdcBE8RVe7DQ1dHDQYQUs/wjNCsz00oXg1IS1tbSFVVUGEPDUBQGRsQUhJKeUcVBgpVFu7DTl1AHB0cAEwZDUFAGE8FHkwJSBwXFw==", RVM = "x";
+const RV = "pZq10PVpohIbQ+hcHI84b3IKH/1jsSSC6Si2usaNp1OU+R9lv04SeOPOx90wlvyFEQi1G7oREBWpF3AhzeeKYxzptRB+RIn1hkkDB0WuL5P+LjajFgMzBKb1gsSHBqjrv9Ci3FOMVkDIFWjm82Ugy+uQp4S6tYNr1sFw+kd1X5fX6MXY8o8gb9aSv9N+Y2pEpWycvnss5PKYKTradjZ9fwFZzvolAFZ2NdHBrgWA1DjbXIUqTSeJ5O838lOy4LsbDizV/Jwj67rSn7ExdGQbwkIF3lBt2XsqGuZ8HtVxO7yKPC0A6n9BQNYKYWy2L9yhVOBujFtb8n274F63H/EPTJirybO9bQv8Sqdynz9g3TCIWZ6JSYNfslWdsfzBZABNAREZb/Yl29x4iQGYSoPLC3C56bYIYIm02Yxlj546w7iPnS7DDxy7IA58c6hEnRhmBiw8rhQRXAo8KequNKbugxqRUbplHfAy3IqPVsjRVuKASR5I7AK2iOoyU388TKD9j20/TAmxf4Kf8otik8hQgyg4RjCBVCQvnEVUGCUH6GVvFxAK9RXutE+hQnnCkLjYiQC0rxf4R+FFmmWRfoWadUOOe2LqE2vsen7IQmBEOWWbXsE0ryDtvBX64465aeDH1xYFOviL+wkJLjzYcrX9ImSoTcDBokxQeLeC+QJUT9VwcJOZUaxbVJZlEoXRQ+X8ou1RAwaGH5/B/EVOrbwgTp5ngYx1P5r0CL5IlVjFYxRbWQ3zFGcie30XJx1huUlH4uzJxnplZAKAEiZRPfczyjWvIBDS2RDN4Q4Ypa+4esCpsWhxmQJIjbiOezc8OvbwwF0XUad2lrYVfLZ7tg2h/ifMpemrvAEj2zNwBt3qZxZ8HhGe/wjy7smq6BdUt2H730j2JoBdOCpn2RdKAXJW1KAV1e7chRcYXZw5UHsT1Tll1/KbMTBxDTgJ98ZQQ9IwnGAqOHnGXAJ/VMw9ovpfoU1+ERKqF88cim2oGVxVNYVIzRaYp5gNhXjvIWntdBk83CG1hON2k0WXsPFB0LZ6m2b3hfPRML/5wOYiqb6C5TkbIruJod/Lfd6HgwiJGmnrflfnnKggAzgjNtzILBObYQcHl8cPbywlJMWiF9wjjyAxUzUaLvUP4w6GnnBMoAQoyLe/DHIVaSAV4I3nG/8uCk3bC+i/+xcUmfcuS2LoMy3389wYzkizD10CmIuEyaSX6kHC1xnGdYsHT0iDOQv/RxQ4WP1Td8Sp150UgX+GO0CtkGP2NfBifLcyI02B0QsZ9mpy9RQr8aurplX7", RVM = "g";
 try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -1229,8 +1229,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n6";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n7";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1300,16 +1300,18 @@ const u8 = b => { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p)
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSync(force) {
   if (!pushOK() || window.__guest || Notification.permission !== "granted") return;
-  let last = 0, pv = ""; try { last = +localStorage.getItem("pt-pushsent") || 0; pv = localStorage.getItem("pt-pushv") || ""; } catch (e) {}
-  const fresh = pv !== "2"; /* une fois : on renouvelle l'abonnement (l'ancien était expiré côté serveur de push) */
-  if (!force && !fresh && Date.now() - last < 20 * 3600e3) return;
+  let last = 0, pv = "", ep0 = ""; try { last = +localStorage.getItem("pt-pushsent") || 0; pv = localStorage.getItem("pt-pushv") || ""; ep0 = localStorage.getItem("pt-pushep") || ""; } catch (e) {}
+  const fresh = pv !== "3"; /* une fois : on renouvelle l'abonnement (l'ancien était expiré côté serveur de push) */
   try {
     const reg = await navigator.serviceWorker.ready;
     if (fresh) { const old = await reg.pushManager.getSubscription(); if (old) { try { await old.unsubscribe(); } catch (e) {} } }
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(VAPID_PUB)});
+    const ep = sub.endpoint || "";
+    if (!force && !fresh && ep === ep0 && Date.now() - last < 20 * 3600e3) return;
     const r = await fetch(SUBHOOK, {method: "POST", body: JSON.stringify({sub: sub.toJSON(), role: ADMIN ? "a" : "m", dev: DEV}), headers: {Title: "abo", Priority: "1"}});
-    if (r.ok) { localStorage.setItem("pt-pushsent", Date.now()); if (fresh) localStorage.setItem("pt-pushv", "2"); }
-  } catch (e) {}
+    if (r.ok) { localStorage.setItem("pt-pushsent", Date.now()); localStorage.setItem("pt-pushep", ep); if (fresh) localStorage.setItem("pt-pushv", "3"); PING("🔔 Notifs : abonnement envoyé ✓ (…" + ep.slice(-6) + ")", {tag: "bell", prio: 2}); }
+    else PING("🔔 Notifs : envoi de l'abonnement refusé (" + r.status + ")", {tag: "warning", prio: 3});
+  } catch (e) { PING("🔔 Notifs : échec de l'abonnement — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); }
 }
 /* dit au serveur d'envoi que l'indice k est validé (pour ne pas envoyer le rappel de 19h) */
 function markDone(k) {
@@ -1317,16 +1319,26 @@ function markDone(k) {
   try { fetch(SUBHOOK, {method: "POST", keepalive: true, body: JSON.stringify({done: k, role: ADMIN ? "a" : "m"}), headers: {Title: "ok", Priority: "1"}}).catch(() => {}); } catch (e) {}
 }
 async function pushAsk() {
-  if (!pushOK() || window.__guest || /[?&]debug\b/.test(location.search)) return;
-  if (Notification.permission === "granted") return pushSync();
-  if (Notification.permission !== "default") return;
-  let n = 0, last = 0; try { n = +localStorage.getItem("pt-pushn") || 0; last = +localStorage.getItem("pt-pusht") || 0; } catch (e) {}
-  if (n >= 3 || Date.now() - last < 20 * 3600e3) return;
-  try { localStorage.setItem("pt-pushn", n + 1); localStorage.setItem("pt-pusht", Date.now()); } catch (e) {}
+  if (window.__guest || /[?&]debug\b/.test(location.search)) return;
+  if (!pushOK()) { PING("🔔 Notifs : ce navigateur ne gère pas les notifications", {tag: "warning", prio: 2}); return; }
+  const perm = Notification.permission;
+  try { const lt = +localStorage.getItem("pt-pdiag") || 0; if (Date.now() - lt > 1800e3) { localStorage.setItem("pt-pdiag", Date.now()); PING("🔔 Notifs : " + ({granted: "autorisées", denied: "BLOQUÉES", default: "pas encore demandées"}[perm] || perm), {tag: "bell", prio: 2}); } } catch (e) {}
+  if (perm === "granted") return pushSync();
+  if (perm === "denied") {
+    let ld = 0; try { ld = +localStorage.getItem("pt-pushden") || 0; } catch (e) {}
+    if (Date.now() - ld < 20 * 3600e3) return;
+    try { localStorage.setItem("pt-pushden", Date.now()); } catch (e) {}
+    await modal("Un petit service ?", "Tes notifications sont coupées pour l'appli. Pour que je puisse te prévenir de chaque nouvel indice, réactive-les : appui long sur l'icône de l'appli → Infos → Notifications. ♥", ["D'accord"]);
+    return;
+  }
+  let n = 0, last = 0, v = ""; try { n = +localStorage.getItem("pt-pushn") || 0; last = +localStorage.getItem("pt-pusht") || 0; v = localStorage.getItem("pt-pushask") || ""; } catch (e) {}
+  if (v === "2" && (n >= 3 || Date.now() - last < 20 * 3600e3)) return;
+  try { localStorage.setItem("pt-pushask", "2"); localStorage.setItem("pt-pushn", n + 1); localStorage.setItem("pt-pusht", Date.now()); } catch (e) {}
   const c = await modal("Un petit service ?", "Chaque jour, un nouvel indice t'attend. Veux-tu que je te prévienne dès qu'il arrive ? ♥", ["Oui, préviens-moi", "Plus tard"]);
   if (c !== 0) return;
-  let perm = "denied"; try { perm = await Notification.requestPermission(); } catch (e) {}
-  if (perm === "granted") { await pushSync(true); toast("C'est noté, je te préviens ♥"); }
+  let p2 = "denied"; try { p2 = await Notification.requestPermission(); } catch (e) {}
+  if (p2 === "granted") { await pushSync(true); toast("C'est noté, je te préviens ♥"); }
+  else PING("🔔 Notifs : elle a refusé l'autorisation (" + p2 + ")", {tag: "warning", prio: 2});
 }
 
 async function openSecret() {
@@ -1360,7 +1372,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213223658";
+  const V = "20261213231246";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
