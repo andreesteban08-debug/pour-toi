@@ -1009,6 +1009,7 @@ $("camIn").addEventListener("change", async () => {
     $("shot").classList.add("ok"); STAT("C'est bien lui ♥"); SFX.chime();
     ST.v[k] = 1; ST.ph[k] = pic.url; ST.fr[k] = {x: 50, y: 50, z: 1, a: pic.a}; saveST();
     PING(k === DATES.length - 1 ? "A validé le jour J ♥" : `A validé l'indice n°${k + 1} ✓` + (tries ? ` (après ${tries} photo${tries > 1 ? "s" : ""} refusée${tries > 1 ? "s" : ""})` : ""), {tag: "white_check_mark"});
+    markDone(k);
     await wait(1100); await closeCam(); updatePol(k, true);
     setTimeout(() => toast("Touche ton polaroïd pour recadrer ta photo ♥"), 1600);
   } else {
@@ -1153,6 +1154,11 @@ async function pushSync(force) {
     if (r.ok) localStorage.setItem("pt-pushsent", Date.now());
   } catch (e) {}
 }
+/* dit au serveur d'envoi que l'indice k est validé (pour ne pas envoyer le rappel de 19h) */
+function markDone(k) {
+  if (window.__guest) return;
+  try { fetch(SUBHOOK, {method: "POST", keepalive: true, body: JSON.stringify({done: k, role: ADMIN ? "a" : "m"}), headers: {Title: "ok", Priority: "1"}}).catch(() => {}); } catch (e) {}
+}
 async function pushAsk() {
   if (!pushOK() || window.__guest || /[?&]debug\b/.test(location.search)) return;
   if (Notification.permission === "granted") return pushSync();
@@ -1196,7 +1202,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213164813";
+  const V = "20261213184427";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));
   async function check() {
     try {
