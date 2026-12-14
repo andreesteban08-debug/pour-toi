@@ -378,7 +378,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "keG1eE8YTsFzHuxHmzEAw1F728aE1/FQRYe11JH9CJwVuZRNcsOz11odSN0v9dtAGJv2dQOPVIH3xKiM0oTf8ET6VXsu3JcOWNVjasd3GzgX/TXvVMULiaci5Bd5nExr76fem2Rig63S3AOGukCi/zw0Hgl6htZBuQ/nLQqXfL5Imd6GzCbK2ZeeosotuSmMYM4uNs28X52AuTUMgHK+D/1wKgKQ5oyvGqgWl7nQ8hh0F2WMS6fhm385rR+FpJDnYMFeHeSkRtyw9idXVdGarrdTKFE5h+R8Aerpgj+QAI3Pa89YcvgSJi85IH4FhvAtsDYBduBQsHmq+LooOlbIfn7vaNwe5QWCyKXGQVAu3KEn67u50kkGKyItl7utUctuJIVOQaxQA3ZvHwaOxbi7BLyTT93y7+uHC3eHT6Ou6GCknL504zN+8ip0YEJOvRvexve3VDNI1CN0xdWQiOYuMkuS+YY9+pAMoD0Q1ftUVtKm556hXvCNaZBQoJ8rn0zfsqzF4sLRVdouOryNbNn4gAsaXxCOxfCeB1trxf4dnHeTI0pFlCZy6AoEfL7UJubB2bnqHei3cRMTqTPJ+X7JeVYAk5lEtFL4DRildFuPes/TkdPMbW8BUebatbQLcA3rZD+/90GTHtD1fN0UZ9f+n2vvUxS6bSlB3rFkprTTbl0B73iT/RCnSVG5Ja7jAPTuiNFitomf9I7N786BilCKeWS/X2JN0UYaRUtIfJIxccercGQadw7N5fRswfJLREjjjc0CmhoNm68pQowqtFCt+o68izeHrYg8kpL7oC0bAZcOFEc9HoEta9HGDUpkHbNijzFhCoKheInRknYi8wTOFaGqT3Z8LkGyX5N7iSj/E0uaX8PdDhCj4T+QB1jMkKpnNxJCr7/K/q8Aj2Zct/VWVAi4lg7GmHorGEqiaKWAECX9EAEcEQceZ3HjaDQB3wR+wHlHcVRZ2RuOIAONjvk4oVZyJBHeg/RwtG5e0zHubY8/ONRzSx0HM6x3xBd9A+Tz7yPln/ZmjOmYFPSLkF7FMP1qSoVBLvhvcK2kiwKd69mmoCwzV37o1txAMdNeVdegWMdXBcrRzcov2QmRNvQGKti/zpNgU152jwVC95OKPBI6iYtFXtUm0gzph3P8As4PCm8HcVvd09r5Dhio8Gzg1agLU58zvd6+sHoMBO4bBk5cSlir8d1JteYjyP4y3EtuNgNEo5xAZkZno1bQzp0a9OqwW4k+oP0SHdcA2i7haHOx19KMBLw08krwBEsCZUsQmmQrnLTt5DZIrlcr", RVM = "g";
+const RV = "BSypjNA6N8juBmy+b4by5w8OyyLX3M4YjHORtp3kYOxye9JqhATivSidak7lSJ9r7O5s7QzNIlKeDnPdBCkeF/3l0wXdo+ALubXZUinx2Z4aIxLOaw4id12G/WzSscmt6G0RwLKl2b++zrSmr7J15LDXeLBzmNG5UV3Yd555UdbWzsfOWzbMkUsyq99mYuXcMdCAnvs/54gdv8q19sG0jJHIxCT5TOvk5MOYRLtCBY+zjG3jtMM8TNyx+TBe8zDLpDuNGKcLleN9Q2ntaNWWwep6myibJDFVaLhPg5YNzFxT+wY+ivuB/4ofdD1Y5y/o8SWajt8BvMnr+4Wb1WficEubO4n8BJImD903QJSsYnhPNjw0mC18F1X2TQDqEN1j8FcsTwGJQhH2ySTHmlxaRlHS/ACCzN7imQKMg1ocSyEmITnh8qaobh2LZQBoxZrP7/Bxfnt47tVgVjDJAbKrrYpdn6l4LRQE0AdgvW3psMqvdF5Nf6hiI5sKxUJckrxWCPHPsX29YDd6o6QyfJpquPpbmqQfEODLwpMz68DPyB1lEOn8xerNlsO+MJxgIcSUZ4X8ONgAMkAJ7S+B688ctV5V/TGJWteJG+WmFOZ+klwmcrEMViAPf0sdvcqClnO1FQNLC4fVBWEZACwJVkLGxBijjYKDqEWb/rHXU/IjaGq4VDa82bTZ/yn1Sc3Cwjhz+hINyvW9npQ5yylAfbCGDCmAjUiteO37ZOM4+T76HLuEvcKLW6+edtDZf2Pu/qgMEKF1gjYIaYSH8quuJaxjOTMTfzlIXnHOMEju4+5HTsytf8Gi+WuvK+0Rfz0e1YShnrBtn5l18Wrn1Dg95bLe12edQj0rekF5whWJKmS+W9PmwnN2HK5LLJKeQ/IV7zF1CkDlWxo+WyxKeuDwhgAxF5iS2Qgh95Yu2bJ2iyPXYXBAAcT2c+gfO6LIWiOLPS7LRwXkBFAv1gFphoIxTuE0COQP5TnTAl4Te64mEAPT/P3QqXWgG2w7F3lSQnbPIHNhepyKg92lN18Sda45Q/1Wt9GexWybHLwcyZB8folbr+d39xo1uoQqcZ8/uwQJ3vDu9YmWdyIiR6CqU2Yr7OTuljIXeACUb5ZtrZuQXib92tgKXlaRHI4XTRXU6xqpdgNYIkHErrFpaB6x1JHB4kk6eGz0OwxPdznPqzCu975qf1/tDqXX2t5ZSsx+NB9HeDNWh9zZX++mhEEIzNx9N85XViVTrkC1XGDDQntym1FTXDgi5t8gF311k/6jLG77jXlEx0W28TadE3roO3yX", RVM = "g";
 try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -1229,8 +1229,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n9";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n10";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1287,11 +1287,19 @@ function eggsInit() {
   /* 3. appui long (3 s) sur le bouton du son */
   let hold; const sb = $("snd");
   sb.addEventListener("pointerdown", () => { hold = setTimeout(() => egg("chut"), 3000); }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => sb.addEventListener(ev, () => clearTimeout(hold)));
-  /* 4. secouer le téléphone trois fois (là où le capteur est accessible sans demande) */
+  /* 4. secouer le téléphone 4 fois (là où le capteur est accessible sans demande) */
   if ("DeviceMotionEvent" in window && typeof DeviceMotionEvent.requestPermission !== "function") {
-    let shakes = 0, lastS = 0;
-    addEventListener("devicemotion", e => { const a = e.accelerationIncludingGravity; if (!a) return; const m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0); const n = Date.now();
-      if (m > 38 && n - lastS > 350) { shakes = n - lastS < 1800 ? shakes + 1 : 1; lastS = n; if (shakes >= 4) { shakes = 0; egg("secousse"); } } });
+    let shakes = 0, lastS = 0, peak = 0, lastDbg = 0;
+    addEventListener("devicemotion", e => {
+      const l = e.acceleration, g = e.accelerationIncludingGravity; let m;
+      if (l && l.x != null) m = Math.hypot(l.x || 0, l.y || 0, l.z || 0);           /* accélération sans la gravité */
+      else if (g && g.x != null) m = Math.abs(Math.hypot(g.x || 0, g.y || 0, g.z || 0) - 9.81);
+      else return;
+      const n = Date.now();
+      if (ADMIN && m > peak) peak = m;
+      if (ADMIN && peak > 8 && n - lastDbg > 8000) { lastDbg = n; PING("🧪 secousse test : pic " + peak.toFixed(1) + " m/s² (seuil 13), " + shakes + " secousse(s) comptée(s)", {tag: "test_tube", prio: 1}); peak = 0; }
+      if (m > 13 && n - lastS > 250) { shakes = n - lastS < 1500 ? shakes + 1 : 1; lastS = n; if (shakes >= 4) { shakes = 0; egg("secousse"); } }
+    });
   }
 }
 /* ===== notifications du matin (web push) ===== */
@@ -1390,7 +1398,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261213233027";
+  const V = "20261214202453";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
