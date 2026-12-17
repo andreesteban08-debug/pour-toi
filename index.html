@@ -224,6 +224,7 @@ p{margin:0}
 .pol:not(.got) .ph b{color:rgba(255,250,246,.25);font-size:20px}
 .pol .cap2{display:block;padding:6px 0 8px;font-family:"Caveat",cursive;font-size:17px;line-height:1;text-align:center}
 .pol.today{box-shadow:0 0 0 3px var(--gold),0 14px 24px -12px rgba(0,0,0,.85)}
+.pol.wait{cursor:pointer}.pol.wait .ph b{font-size:26px;color:rgba(255,250,246,.75);text-shadow:none}.pol.wait .cap2{opacity:.8}
 .pol.ready{cursor:pointer;box-shadow:0 0 0 3px var(--gold),0 14px 24px -12px rgba(0,0,0,.85)}
 .pol.ready::after{content:"";position:absolute;inset:-8px;border-radius:6px;box-shadow:0 0 26px 6px rgba(226,192,127,.7);pointer-events:none;animation:glow 1.8s ease-in-out infinite;will-change:opacity}
 .pol.ready .ph b{color:var(--gold);font-size:inherit}
@@ -871,16 +872,19 @@ function tick() {
 /* --- polaroïds --- */
 const CAM = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 let polsReady = false;
-function polState(k, now = NOW()) { return isDone(k) ? "got" : now >= DATES[k] ? "ready" : "lock"; }
+const firstUndone = k => { for (let j = 0; j < k; j++) if (!isDone(j)) return j; return -1; };
+function polState(k, now = NOW()) { return isDone(k) ? "got" : now >= DATES[k] ? (firstUndone(k) < 0 ? "ready" : "wait") : "lock"; }
+function refreshWaits() { DATES.forEach((_, j) => { const li = $("pols").children[j], s = polState(j); if (li && s !== "got" && (li.dataset.state !== s || s === "wait")) updatePol(j); }); }
 function fillPol(li, k, withGot) {
   const now = NOW(), s = polState(k, now), last = k === DATES.length - 1, ph = ST.ph[k];
-  li.className = "pol" + (s === "ready" ? " ready" : "") + (s === "got" && withGot ? " got" : "") + (ph ? " hasph" : "") + (sameDay(DATES[k], now) ? " today" : "");
+  li.className = "pol" + (s === "ready" ? " ready" : "") + (s === "wait" ? " wait" : "") + (s === "got" && withGot ? " got" : "") + (ph ? " hasph" : "") + (sameDay(DATES[k], now) && s !== "wait" ? " today" : "");
   li.dataset.k = k; li.dataset.state = s;
   li.style.setProperty("--img", ph ? bgOf(ph, ST.fr[k]) : IMGS[k]);
-  const label = s === "got" ? (last ? "♥" : "n°" + (k + 1)) : s === "ready" ? CAM : (last ? "♥" : "?");
-  const cap = s === "got" ? (last ? "Le jour J ♥" : "indice n°" + (k + 1)) : s === "ready" ? "à toi de jouer" : DATES[k].getDate() + " déc.";
+  const label = s === "got" ? (last ? "♥" : "n°" + (k + 1)) : s === "ready" ? CAM : s === "wait" ? "🔒" : (last ? "♥" : "?");
+  const cap = s === "got" ? (last ? "Le jour J ♥" : "indice n°" + (k + 1)) : s === "ready" ? "à toi de jouer" : s === "wait" ? "d'abord le n°" + (firstUndone(k) + 1) : DATES[k].getDate() + " déc.";
   li.innerHTML = `<div class="ph"><b>${label}</b></div><span class="cap2">${cap}</span>`;
   if (s === "ready") { li.setAttribute("role", "button"); li.tabIndex = 0; li.setAttribute("aria-label", "Valider l'indice n°" + (k + 1) + " en le prenant en photo"); }
+  else if (s === "wait") { li.setAttribute("role", "button"); li.tabIndex = 0; li.setAttribute("aria-label", "Indice n°" + (k + 1) + " verrouillé : valide d'abord le précédent"); }
   else if (s === "got") { li.setAttribute("role", "button"); li.tabIndex = 0; li.setAttribute("aria-label", (ph ? "Recadrer ou changer la photo" : "Ajouter une photo") + " de l'indice n°" + (k + 1)); }
   else { li.removeAttribute("role"); li.removeAttribute("tabindex"); li.removeAttribute("aria-label"); }
 }
@@ -976,7 +980,7 @@ function ticketBind(t) {
   });
 }
 async function syncTicket(anim) {
-  const want = isDone(DATES.length - 1) && NOW() >= TARGET;
+  const want = DATES.every((_, j) => isDone(j)) && NOW() >= TARGET;
   if (want === ticketOn) return; ticketOn = want;
   const t = $("ticket");
   if (!want) { t.hidden = true; t.innerHTML = ""; return; }
@@ -1019,10 +1023,12 @@ function updatePol(k, celebrate) {
     if (!celebrate && was === "got") { li.classList.add("got"); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => li.classList.add("got")));
     if (celebrate) { const r = +li.dataset.r || 0; SFX.chime(); burst(90); mo(li, {scale: [1, 1.18, 1], rotate: [r, r - 6, r]}, {duration: .9, ease: EASE}); }
-    if (k === DATES.length - 1) setTimeout(() => syncTicket(!!celebrate), celebrate ? 1200 : 0);
+    setTimeout(refreshWaits, celebrate ? 1300 : 0);
+    if (DATES.every((_, j) => isDone(j))) setTimeout(() => syncTicket(!!celebrate), celebrate ? 1200 : 0);
   }
 }
-function polTap(li) { if (!li) return; if (li.dataset.state === "ready") openCam(+li.dataset.k); else if (li.dataset.state === "got") openEdit(+li.dataset.k); }
+function polTap(li) { if (!li) return; if (li.dataset.state === "ready") openCam(+li.dataset.k); else if (li.dataset.state === "got") openEdit(+li.dataset.k);
+  else if (li.dataset.state === "wait") { toast("Valide d'abord l'indice n°" + (firstUndone(+li.dataset.k) + 1) + " ♥"); const r = +li.dataset.r || 0; mo(li, {rotate: [r, r - 4, r + 4, r - 2, r]}, {duration: .4}); } }
 $("pols").addEventListener("click", e => polTap(e.target.closest(".pol")));
 $("pols").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const li = e.target.closest(".pol"); if (li && li.getAttribute("role")) { e.preventDefault(); polTap(li); } } });
 
@@ -1279,8 +1285,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n21";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥", n20: "Quelques derniers détails pour Noël… ♥", n21: "Encore un petit réglage de mon côté… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n22";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥", n20: "Quelques derniers détails pour Noël… ♥", n21: "Encore un petit réglage de mon côté… ♥", n22: "Un petit réglage pour la suite… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1462,7 +1468,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261218000500";
+  const V = "20261218003000";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
