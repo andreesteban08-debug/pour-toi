@@ -272,9 +272,9 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .tk-k{font-family:"Caveat",cursive;font-size:22px;color:#b0894a}
 .tk-t{margin-top:2px;font-family:"Pinyon Script",cursive;font-size:clamp(36px,10vw,46px);line-height:1.05;color:var(--wax)}
 .tk-rows{display:grid;gap:10px;margin:18px 0 0;padding:16px 0 0;border-top:2px dashed rgba(74,42,46,.25)}
-.tk-rows div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.tk-rows div{display:flex;justify-content:space-between;column-gap:16px;row-gap:4px;align-items:baseline}
 .tk-rows dt{font:600 12px/1 "Work Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a5a60}
-.tk-rows dd{margin:0;font:500 20px/1.2 "Bodoni Moda",serif;text-align:right}
+.tk-rows dt{flex:none}.tk-rows dd{margin:0;flex:1 1 0;min-width:0;font:500 19px/1.2 "Bodoni Moda",serif;text-align:right}
 .tk-sac{margin-top:16px;font-family:"Caveat",cursive;font-size:21px;line-height:1.25}
 .tk-fin{margin-top:8px;font-family:"Caveat",cursive;font-size:21px;color:var(--wax)}
 .tk-note{margin-top:14px;font-family:"Caveat",cursive;font-size:20px;line-height:1.25;color:#6b4046}
@@ -378,7 +378,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "l2qfcU1eKLLQQxJH75/4i8ZDA/d8K1W5NR179PPUK0yqwzxZnU+y4tWX1fGHxewjH7xiP93upAPpmtGoGmUjnv+g6CJRWFI8emOPzHdIwUMwt7MrJf9ZEfUa83F83dtBfGOAqIXuIJI+egfCyzzo+WbVi9CnVwG1ZEeSKSRsTb0di2Kk681Cd1AwyrySdVPJ4lWcWtRTVTAQwn1XBgH9cBm0bjn1bSbcGQLd31qq2Rw2ya7rZA9fDItpwhRTLzG/Zr5TuZI4+7iRr4CzgbigfFYTKq7jz+pPfkG5+946pBFkvPWiEBsVqEnM3oa+gRROmA5oSx5Whgf5KwzAiTz2UvcpM29Se97OZAmWB63uIGt6GMRUASHXVxzuznYiyUjyxeFaum/r4LwiWfjh6XA8d9roQ+x5fqxnCShmPuyESRL9940PbvBNFBzpGsbeNvi0SV3yJPgJlsnycJwJ3fTRK1+FQSdtxgQL3qBJ4m4xP6jIpxk8JidN2phqCgY2H81Oi2Bb5WvIa+Hlv1M5FXozIa+c0ykCVZ6JeKh3PlP9ub9dYYHU4oIoYuxtgTCCfrcebo0tFbnpCM+WVZj7SESmN+4Z/udJNOaPhX/1FKz/CFHTDttAfSsbHIB6+G9yBTg0zppqHE6mSKhJ88U+fbNB4da6kdeniIyMDR8Yjut3Yij2cSOW80bgSkIpWWGTMVuQl28krXhyxB+mwoC+/B7MAuEpON+dj3YFue+0Wn3rw8jMB72TuUUgdZVU+rptO7DpudcAgx0T7+IMNgxR9A/T5nEqn2nqHAKwlVrIFpMEiWmb3SYLUmMlRniJ/8IiiSRd8PS8poueGStE5aZ1HQS7A/PD1iMkCTLAYCi7NnsT/QfO4Xu1ZEv1QHNHWrWANiTxXaBplgNhYI0oYrK3dKhorlM/qNu4aFEFX4eUXdCGJCYkPIw7mYKdBQdcAb8mMm3fqbJinGMiZLD7rmsdveVAiyDsmo6WjT02kgCK5r8iXEMuKtqeZ4nh2sXb6vxV2DPKZUUsqpAWZO53pFml4BkEUo4kxiyHm/sjIl5R09kzTK1sxxCVc0jcXwHPzbg8kvEpKARaMorEvo7DS5qi2Eg071Sl+LyuHOks/aLMu3+4b7c3jbmyb1yuopZdsBAs8simIPWcm6CRGJE9BQiI35PhvhSrJkKvx61PNhe7tv4u+VD+jCkp9lvE2ODZuGDOH6DRBK1yKRASw3YLd8ESvM7ig01guBWEYLyZ0tee80k5lmx7Eh5KAo+pvv79MJ7o/tlbd/a58pbVDxAjdeIRXSSQpvH1jii0c8ft15OGYdwD6QV2tE1GdDkLVfX20rOBoQR/WLBXNTGUOHhtZA==", RVM = "g";
+const RV = "AF3TkUNTjIIiLVk7CLKTSAH+D6ANQYAzmdQRx8VUrWH5c4TlLpMJiDD3OqAqizonDkmTYj2swC9caMCpCKsnq2izu0dBv0z8vzFO0bq0FhQEuHy6n8GyVSROSMP3XvPYDTSNCK5j5dN9ae8T9UxGFcjft8StAGKAUvq+a+uoKeL3d3+c+/sZZF+dL/gtd9r/ZM8IUJ+XbmF3OV5m88K7xVMvT59XkMwvm68qt4WNLmc/0XryBvLSxgw4U5/5PycY0Xt3buJGJyVIVqPtSnwihi0pVa7Qa8MD3+9pgeOie5l5rdnpMPcMR48IrUADclhF2ic+eyeTudqGRegmVXsi8bcWS+0f2Im2TiQcbPoEC5/3/ykIemaeuug8sh7u226ei/XMKPpk6SNpXo+63UmJhgdGQsxqoI/nt9nmbyqnLoiooGZol5pkF46ow+JYHsLJFWzCNglfBz1ifjtPmHhwGMeX32Rzn7TAXypf8u6MuFpXxF/v1t67h8G6lVyW3aOQEbmofEHyTazhYvyfiPBZJjhkQ63gksjroN6KW0yp5ZLM/hwH16gQJUikRLrV9DQ8RFeYvQ/aCI8t5viYyUGYMzxQrBFTbkLoQrDx2uoMBz2TOJEhDfUuDIjJHGW5RsXYIPq3jPdopSGOVHqt2XT02+ZTi46DWfU2ZLJaq+x4ftymOpu8ClCa+tLT18MijgT9qbzT/q26XgYo0Z2VWMyCLhwyyUD+FUfO5c1YdiOTaUsr/c75i5jWcMfl2F3R5WMBGIioPk3h20gx36qU67xdv7pTN/E/eyV7vue6fPRGJbRnHXaMz2aCWJYd+0oAkPOZIJrZbIUsvh6G9ANOlyWMkNSy8cDvkYHyT/3syvurt+FIchzJLIa6BFyiSS3EAA5DAopoJCU3FKMpaUuwXXzsua/WDYNxM1HdgFXr1JcUTd1JouvcrIDsrCLzDEriSzZ7qCYx2UXZJR9aNGv/a3b+zd2U8QfV48Gx59vy9SzPJmSKFQ3TgEhMk3tb1nZ2VaUH6TOkzOoS9kPWKFn11siXt9d2XWfbKfCrboFtecn4RuRP/XY+W59tBtFAHuS2J0uxk0CsQdimLaYIRZMIBP2FNDUW/DlHiuaVAQZ/HZd6KlagkCIwOUUVJ9XP2RCm+JyqLPBUFPA/U3obhX6WlRdITIOn5ff6rKExCE/OWRsE7Mns0xSEbd7g9aldBjsrgAo6dCOhm/5DpJdKbl3e/6EWvF8PAMtnu09Sj5kqnsSZRlU3Rqyr2avWo6A+U7S04paeUmiqIr8kaap5SmW7gJ9cTOWnQvQr6NoH8uDKHkSAanZEhS67josp/jK1VLLPWKA3s+k4grUwC/dUUuAtNYUtzFbRQd+Io8ZM2P0=", RVM = "g";
 try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -850,6 +850,9 @@ function tick() {
   if (ms <= 0) { $("cd").style.display = "none"; $("done").style.display = "block"; }
   else { const t = Math.floor(ms / 1000);
     setNum($("d"), pad(Math.floor(t / 86400))); setNum($("h"), pad(Math.floor(t % 86400 / 3600))); setNum($("m"), pad(Math.floor(t % 3600 / 60))); setNum($("s"), pad(t % 60)); }
+  { const L = DATES[DATES.length - 1], xm = now >= new Date(L.getFullYear(), L.getMonth(), L.getDate());
+    const tx = [["k1", xm ? "Joyeux Noël" : "Joyeux anniversaire"], ["lead", xm ? "Il ne te reste qu'un dernier indice… et ta surprise t'attend." : "Quelque chose se prépare… Des indices vont arriver, un par un, jusqu'au jour J."], ["done", xm ? "C'est l'heure." : "C'est l'heure, mon cœur."]];
+    for (const [i, t] of tx) { const el = $(i); if (el.textContent !== t) el.textContent = t; } }
   if (now.toDateString() !== lastDay) { const first = !lastDay; lastDay = now.toDateString(); if (!first) { DATES.forEach((_, k) => updatePol(k)); poll(); } renderAlbum(now); }
   const nxt = DATES.find(d => d > now);
   if (!nxt) $("next").textContent = "Tous tes indices sont arrivés ♥";
@@ -946,14 +949,23 @@ async function syncTicket(anim) {
   showTicket(t, anim);
 }
 async function showTicket(t, anim) {
+  const kids0 = [];
+  if (anim) t.style.opacity = "0";
   t.innerHTML = ticketHTML(); t.hidden = false;
   PINGonce("ticket", "Elle vient de découvrir le ticket du 25 🎟", {tag: "tada", prio: 5});
   if (anim) {
-    t.scrollIntoView({behavior: "smooth", block: "center"});
-    await wait(500); SFX.chime(); burst(160);
-    mo(t, {opacity: [0, 1], scale: [.6, 1], rotate: [-8, 0], y: [60, 0]}, {type: "spring", stiffness: 120, damping: 12});
-    mo([...t.children], {opacity: [0, 1], y: [12, 0]}, {delay: M && M.stagger ? M.stagger(.18, {startDelay: .4}) : 0, duration: .6, ease: EASE});
-  }
+    const kids = [...t.children]; kids.forEach(x => { x.style.opacity = "0"; });
+    t.style.willChange = "transform, opacity";
+    t.scrollIntoView({behavior: "smooth", block: "start"});
+    await wait(700); SFX.chime(); burst(60);
+    await Promise.all([
+      mo(t, {opacity: [0, 1], y: [24, 0], scale: [.97, 1]}, {duration: .7, ease: EASE}),
+      mo(kids, {opacity: [0, 1], y: [10, 0]}, {delay: M && M.stagger ? M.stagger(.05, {startDelay: .15}) : 0, duration: .5, ease: EASE})
+    ]);
+    t.style.willChange = "";
+    const al = $("album"); al.style.opacity = "0"; renderAlbum(NOW());
+    if (!al.hidden) mo(al, {opacity: [0, 1], y: [16, 0]}, {duration: .6, delay: .3});
+  } else renderAlbum(NOW());
 }
 function renderPols() {
   $("pols").replaceChildren(...DATES.map((d, k) => {
@@ -991,7 +1003,7 @@ async function alRender() {
   $("alGrid").innerHTML = AL.map((p, i) => `<button type="button" data-i="${i}" aria-label="Voir la photo ${i + 1}"><img src="${alUrls[i]}" alt="" loading="lazy"></button>`).join("");
 }
 function renderAlbum(now) {
-  const show = now >= TARGET;
+  const show = now >= TARGET && isDone(DATES.length - 1) && !!TK;
   $("album").hidden = !show;
   if (show && !alShown) { alShown = true; alRender(); }
 }
@@ -1229,8 +1241,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n17";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n18";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1412,7 +1424,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261217221500";
+  const V = "20261217224500";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
