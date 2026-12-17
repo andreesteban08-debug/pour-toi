@@ -28,6 +28,6 @@ onmessage = async e => {
     const mx = Math.max(...lg.map(x => x[1])), ex = lg.map(([c, l]) => [c, Math.exp(l - mx)]), sum = ex.reduce((s, x) => s + x[1], 0);
     const pr = ex.map(([c, e]) => [c, e / sum]).sort((a, b) => b[1] - a[1]);
     const pk = (pr.find(x => x[0] === k) || [0, 0])[1];
-    postMessage({id, ok: true, match: pr[0][0] === k || pk >= .2, top: pr.slice(0, 4).map(x => x[0] + ":" + x[1].toFixed(2)).join(" ")});
+    postMessage({id, ok: true, match: k === 4 ? (pr[0][0] === 4 && pk >= .5) : (pr[0][0] === k || pk >= .2), top: pr.slice(0, 4).map(x => x[0] + ":" + x[1].toFixed(2)).join(" ")});
   } catch (err) { postMessage({id, err: String((err && err.message) || err)}); }
 };

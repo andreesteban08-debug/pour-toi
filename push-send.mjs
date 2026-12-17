@@ -29,8 +29,8 @@ let sent = {}; try { sent = JSON.parse(read("push/sent.json", "{}")); } catch {}
 const before = JSON.stringify([subs, sent, done, known]);
 
 // 1. nouvelles inscriptions (déposées par l'appli sur un salon ntfy)
-try {
-  const r = await fetch(`https://ntfy.sh/${SUBTOPIC}/json?poll=1&since=12h`);
+for (const SRV of ["https://ntfy.sh", "https://ntfy.envs.net", "https://ntfy.mzte.de", "https://ntfy.hostux.net"]) try {
+  const r = await fetch(`${SRV}/${SUBTOPIC}/json?poll=1&since=12h`);
   for (const line of (await r.text()).split("\n").filter(Boolean)) {
     try {
       const m = JSON.parse(JSON.parse(line).message || "null");
@@ -43,7 +43,7 @@ try {
       subs[s.endpoint] = { sub: s, role: m.role === "a" ? "a" : "m", dev: String(m.dev || "").slice(0, 8) };
     } catch {}
   }
-} catch (e) { console.log("ntfy indisponible:", e.message); }
+} catch (e) { console.log("ntfy indisponible:", SRV, e.message); }
 
 // 2. quoi envoyer ?
 const p = Object.fromEntries(new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));

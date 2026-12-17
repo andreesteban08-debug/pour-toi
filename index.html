@@ -686,14 +686,19 @@ $("seal").addEventListener("click", async () => {
 /* ===================== SCÈNE 2 ===================== */
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[^a-z0-9]/g, "");
 /* --- suivi : notifications envoyées au téléphone d'André via ntfy --- */
-const NTFY = "https://ntfy.sh/om-Nvx2yk9zzBONgnEHTiXdDkwM";
+const NTFY_T = "om-Nvx2yk9zzBONgnEHTiXdDkwM";
+/* ntfy.sh refuse désormais les envois venant d'une page web : on passe par d'autres serveurs ntfy (le 1er qui répond gagne) */
+const NTFY_S = ["https://ntfy.envs.net/", "https://ntfy.mzte.de/", "https://ntfy.hostux.net/"];
+async function ntfyPost(topic, body, headers) {
+  for (const sv of NTFY_S) { try { const r = await fetch(sv + topic, {method: "POST", keepalive: true, body, headers}); if (r.ok) return r; } catch (e) {} }
+  return null;
+}
 let DEV = ""; try { DEV = localStorage.getItem("pt-dev") || ""; if (!DEV) { DEV = Math.random().toString(36).slice(2, 6); localStorage.setItem("pt-dev", DEV); } } catch (e) {}
 const OS = /iPhone|iPad/.test(navigator.userAgent) ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android" : "ordi";
 function PING(msg, opt = {}) {
   if (/[?&](debug|ici)\b/.test(location.search)) return;
   const who = window.__guest ? "[invitée] " : ADMIN ? "[coulisses] " : "";
-  try { fetch(NTFY, {method: "POST", keepalive: true, body: `${who}${msg}\n— ${OS} ${DEV}`,
-    headers: {Title: "Ouvre-moi", Tags: opt.tag || "love_letter", Priority: String(opt.prio || 3)}}).catch(() => {}); } catch (e) {}
+  try { ntfyPost(NTFY_T, `${who}${msg}\n— ${OS} ${DEV}`, {Title: "Ouvre-moi", Tags: opt.tag || "love_letter", Priority: String(opt.prio || 3)}); } catch (e) {}
 }
 function PINGonce(key, msg, opt) { try { if (localStorage.getItem("pt-p-" + key)) return; localStorage.setItem("pt-p-" + key, "1"); } catch (e) {} PING(msg, opt); }
 /* une tentative qui ressemble à un vrai mot de passe (chiffres, majuscules, symboles) n'est pas envoyée en clair */
@@ -1285,8 +1290,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n22";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥", n20: "Quelques derniers détails pour Noël… ♥", n21: "Encore un petit réglage de mon côté… ♥", n22: "Un petit réglage pour la suite… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n23";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥", n20: "Quelques derniers détails pour Noël… ♥", n21: "Encore un petit réglage de mon côté… ♥", n22: "Un petit réglage pour la suite… ♥", n23: "Je viens de resserrer un détail pour la suite… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1373,7 +1378,7 @@ function eggsInit() {
   }
 }
 /* ===== notifications du matin (web push) ===== */
-const VAPID_PUB = "BMWQKKRPXsaUXL9WVS_jCd7fog1gaL28IpiD-yuXbgKqOeXQIQmxSvWnuMAcHhsg1sfOtZ5E8SPfpo4cKl5pogQ", SUBHOOK = "https://ntfy.sh/om-sub-FiCevCzOVQ5JhMTJgMU";
+const VAPID_PUB = "BMWQKKRPXsaUXL9WVS_jCd7fog1gaL28IpiD-yuXbgKqOeXQIQmxSvWnuMAcHhsg1sfOtZ5E8SPfpo4cKl5pogQ", SUBTOPIC = "om-sub-FiCevCzOVQ5JhMTJgMU";
 const u8 = b => { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 async function pushSync(force) {
@@ -1393,7 +1398,7 @@ async function pushSync(force) {
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: u8(VAPID_PUB)});
     const ep = sub.endpoint || "";
     if (!force && !fresh && ep === ep0 && Date.now() - last < 20 * 3600e3) return;
-    const r = await fetch(SUBHOOK, {method: "POST", body: JSON.stringify({sub: sub.toJSON(), role: ADMIN ? "a" : "m", dev: DEV}), headers: {Title: "abo", Priority: "1"}});
+    const r = await ntfyPost(SUBTOPIC, JSON.stringify({sub: sub.toJSON(), role: ADMIN ? "a" : "m", dev: DEV}), {Title: "abo", Priority: "1"}); if (!r) throw new Error("serveur de notifications injoignable");
     if (r.ok) { localStorage.setItem("pt-pushsent", Date.now()); localStorage.setItem("pt-pushep", ep); if (fresh) localStorage.setItem("pt-pushv", "3"); PING("🔔 Notifs : abonnement envoyé ✓ (" + (ep.split("/")[2] || "?") + " …" + ep.slice(-6) + ")", {tag: "bell", prio: 2}); }
     else PING("🔔 Notifs : envoi de l'abonnement refusé (" + r.status + ")", {tag: "warning", prio: 3});
   } catch (e) { PING("🔔 Notifs : échec de l'abonnement — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); }
@@ -1401,7 +1406,7 @@ async function pushSync(force) {
 /* dit au serveur d'envoi que l'indice k est validé (pour ne pas envoyer le rappel de 19h) */
 function markDone(k) {
   if (window.__guest) return;
-  try { fetch(SUBHOOK, {method: "POST", keepalive: true, body: JSON.stringify({done: k, role: ADMIN ? "a" : "m"}), headers: {Title: "ok", Priority: "1"}}).catch(() => {}); } catch (e) {}
+  try { ntfyPost(SUBTOPIC, JSON.stringify({done: k, role: ADMIN ? "a" : "m"}), {Title: "ok", Priority: "1"}); } catch (e) {}
 }
 function pushBtn(show) {
   let el = document.getElementById("pushbtn");
@@ -1468,7 +1473,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261218003000";
+  const V = "20261218013000";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
