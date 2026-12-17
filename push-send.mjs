@@ -49,6 +49,7 @@ try {
 const p = Object.fromEntries(new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
 const today = `${p.year}-${p.month}-${p.day}`, hour = +p.hour;
 const jobs = [];
+try { const c = JSON.parse(fs.readFileSync("push/custom.json", "utf8")); if (c && c.id && c.body) jobs.push({ key: "custom-" + c.id, msg: { title: "Ouvre-moi", body: c.body, tag: "custom-" + c.id } }); } catch {}
 if (TEST === "true") jobs.push({ key: "test-" + Date.now(), msg: { title: "Ouvre-moi", body: "Test ✓ les notifications marchent", tag: "test" }, only: "a" });
 else if (REMIND === "true") jobs.push({ key: "test-r" + Date.now(), msg: REMIND_MSG, only: "a" });
 else {

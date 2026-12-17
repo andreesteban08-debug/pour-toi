@@ -805,9 +805,9 @@ const DATES = CLUES.map(([m_, d_]) => new Date(TARGET.getFullYear(), m_ - 1, d_)
 const IMGS = ["linear-gradient(160deg,#f6b8a8,#d2607a 55%,#3d1028)", "linear-gradient(200deg,#ffd7a8,#e98a72 60%,#5a1f2e)", "radial-gradient(circle at 30% 30%,#fff1d0,#e2c07f 40%,#7a3b3b)",
   "linear-gradient(170deg,#c9d7f2,#8e9fd4 50%,#2e2450)", "linear-gradient(150deg,#f3c3cf,#b04a6a 60%,#2a0b17)", "radial-gradient(circle at 70% 30%,#fde3b0,#d98b6a 45%,#4a1a28)",
   "linear-gradient(190deg,#e8d0f0,#b07ab8 55%,#331638)", "linear-gradient(165deg,#ffe0c2,#f08a8a 50%,#5c1530)", "radial-gradient(circle at 50% 40%,#fff6e0,#e2c07f 35%,#a8162e 75%)"];
-const ANY = new Set([0, 2, DATES.length - 1]);
+const ANY = new Set([0, 4, DATES.length - 1]);
 /* objets attendus */
-const CLS = [0, 2, 1, 3, 4, 5, 6, 7, 0]; /* ces jours-là, n'importe quelle photo valide */
+const CLS = [0, 2, 4, 3, 1, 5, 6, 7, 0]; /* ces jours-là, n'importe quelle photo valide */
 /* cadrage d'une photo dans un carré : x,y en % (position), z = zoom, a = largeur/hauteur */
 function bgOf(url, f) {
   if (!f) return `url(${url}) center/cover no-repeat`;
@@ -1229,8 +1229,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n13";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n14";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1412,7 +1412,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261216205500";
+  const V = "20261217102500";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
