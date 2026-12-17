@@ -279,7 +279,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .pv-wave{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
 .pv-glow{position:absolute;left:0;right:0;bottom:0;height:75%;background:linear-gradient(to top,rgba(255,90,130,0),rgba(214,40,80,.6) 40%,rgba(255,120,150,0));transform:translateY(100%);animation:pvGlow 1.7s cubic-bezier(.3,.1,.3,1) forwards;will-change:transform}
 @keyframes pvGlow{to{transform:translateY(-170%)}}
-.pv-h{position:absolute;bottom:-50px;font-size:var(--s);line-height:1;opacity:0;animation:pvUp var(--d) ease-out var(--dl) forwards;will-change:transform,opacity}
+.pv-h{position:absolute;bottom:-50px;font-size:var(--s);line-height:1;opacity:0;animation:pvUp var(--d) ease-out var(--dl) forwards}
 @keyframes pvUp{0%{transform:translate(0,0) scale(.6) rotate(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),-118vh) scale(1.2) rotate(var(--r));opacity:0}}
 .tk-todo li.pv-hot span{animation:pvHot 1.6s ease-out}
 @keyframes pvHot{0%{background:rgba(226,60,100,0);box-shadow:0 0 0 0 rgba(226,60,100,0)}20%{background:rgba(226,60,100,.28);box-shadow:0 0 0 8px rgba(226,60,100,.28)}100%{background:rgba(226,60,100,0);box-shadow:0 0 0 14px rgba(226,60,100,0)}}
@@ -935,10 +935,10 @@ function spicyFX() {
   const h = t.querySelector(".tk-h"); if (h) h.scrollIntoView({behavior: "smooth", block: "start"});
   try { navigator.vibrate && navigator.vibrate([30, 60, 30, 60, 120]); } catch (e) {}
   const w = document.createElement("div"); w.className = "pv-wave"; w.innerHTML = '<i class="pv-glow"></i>';
-  const em = ["❤️", "💗", "🔥", "💋", "😏", "♥"];
-  for (let i = 0; i < 34; i++) { const s = document.createElement("span"); s.className = "pv-h"; s.textContent = em[i % em.length];
-    s.style.cssText = `left:${(i * 37) % 94 + 3}%;--s:${22 + (i * 7) % 28}px;--d:${1.9 + (i % 6) * .25}s;--dl:${(i % 12) * .08}s;--x:${((i * 53) % 90) - 45}px;--r:${((i * 29) % 60) - 30}deg`; w.appendChild(s); }
-  document.body.appendChild(w); setTimeout(() => w.remove(), 4000);
+  const em = ["🔞", "❤️", "🔥", "💗", "🔞", "💋", "😏", "♥", "🔞", "💘"];
+  for (let i = 0; i < 120; i++) { const s = document.createElement("span"); s.className = "pv-h"; s.textContent = em[i % em.length];
+    s.style.cssText = `left:${(i * 37 + (i % 7) * 5) % 96 + 2}%;--s:${22 + (i * 7) % 32}px;--d:${1.8 + (i % 7) * .25}s;--dl:${(i % 26) * .05}s;--x:${((i * 53) % 100) - 50}px;--r:${((i * 29) % 70) - 35}deg`; w.appendChild(s); }
+  document.body.appendChild(w); setTimeout(() => w.remove(), 5200);
   lis.forEach((li, n) => { li.querySelector("span").style.opacity = "0"; setTimeout(() => swap(li), 750 + n * 280); });
 }
 function dualRefresh(fade) {
@@ -1279,8 +1279,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n20";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥", n20: "Quelques derniers détails pour Noël… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n21";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥", n20: "Quelques derniers détails pour Noël… ♥", n21: "Encore un petit réglage de mon côté… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1462,7 +1462,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261217234500";
+  const V = "20261218000500";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
