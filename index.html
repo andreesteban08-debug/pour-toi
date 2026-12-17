@@ -276,7 +276,7 @@ label.go{display:grid;place-items:center;margin-top:6px}
 .tk-rows dt{font:600 12px/1 "Work Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a5a60}
 .tk-rows dt{flex:none}.tk-rows dd{margin:0;flex:1 1 0;min-width:0;font:500 19px/1.2 "Bodoni Moda",serif;text-align:right}
 .tk-sac{margin-top:16px;font-family:"Caveat",cursive;font-size:21px;line-height:1.25}
-.tk-fin{margin-top:8px;font-family:"Caveat",cursive;font-size:21px;color:var(--wax)}
+.tk-heart{display:inline-block;padding:14px 12px;margin:-14px -6px;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.tk-todo li[data-dual] span{transition:opacity .22s}.tk-fin{margin-top:8px;font-family:"Caveat",cursive;font-size:21px;color:var(--wax)}
 .tk-note{margin-top:14px;font-family:"Caveat",cursive;font-size:20px;line-height:1.25;color:#6b4046}
 .tk-h{margin-top:18px;padding-top:14px;border-top:2px dashed rgba(74,42,46,.25);font-family:"Pinyon Script",cursive;font-size:30px;color:var(--wax)}
 .tk-todo{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
@@ -378,7 +378,7 @@ const API = "https://api.github.com/repos/andreesteban08-debug/pour-toi/contents
 const QS = new URLSearchParams(location.search);
 const DEBUG = QS.has("debug");
 const A_U = ["8e01e7706cdf428752a93e9ce2f105afaebc3359c39e8a7e8b59f466c3d40beb", "d5ac70d194e93b07af60acecf8f1cbc0cf58f3c254ca13b26a020576742a8a61"], A_P = ["acf8fe227d31049b864a7e10f0f53b594a8069d6ea74a773abb1433db1c102eb"], G_U = [], G_P = []; /* accès invité supprimé */
-const RV = "AF3TkUNTjIIiLVk7CLKTSAH+D6ANQYAzmdQRx8VUrWH5c4TlLpMJiDD3OqAqizonDkmTYj2swC9caMCpCKsnq2izu0dBv0z8vzFO0bq0FhQEuHy6n8GyVSROSMP3XvPYDTSNCK5j5dN9ae8T9UxGFcjft8StAGKAUvq+a+uoKeL3d3+c+/sZZF+dL/gtd9r/ZM8IUJ+XbmF3OV5m88K7xVMvT59XkMwvm68qt4WNLmc/0XryBvLSxgw4U5/5PycY0Xt3buJGJyVIVqPtSnwihi0pVa7Qa8MD3+9pgeOie5l5rdnpMPcMR48IrUADclhF2ic+eyeTudqGRegmVXsi8bcWS+0f2Im2TiQcbPoEC5/3/ykIemaeuug8sh7u226ei/XMKPpk6SNpXo+63UmJhgdGQsxqoI/nt9nmbyqnLoiooGZol5pkF46ow+JYHsLJFWzCNglfBz1ifjtPmHhwGMeX32Rzn7TAXypf8u6MuFpXxF/v1t67h8G6lVyW3aOQEbmofEHyTazhYvyfiPBZJjhkQ63gksjroN6KW0yp5ZLM/hwH16gQJUikRLrV9DQ8RFeYvQ/aCI8t5viYyUGYMzxQrBFTbkLoQrDx2uoMBz2TOJEhDfUuDIjJHGW5RsXYIPq3jPdopSGOVHqt2XT02+ZTi46DWfU2ZLJaq+x4ftymOpu8ClCa+tLT18MijgT9qbzT/q26XgYo0Z2VWMyCLhwyyUD+FUfO5c1YdiOTaUsr/c75i5jWcMfl2F3R5WMBGIioPk3h20gx36qU67xdv7pTN/E/eyV7vue6fPRGJbRnHXaMz2aCWJYd+0oAkPOZIJrZbIUsvh6G9ANOlyWMkNSy8cDvkYHyT/3syvurt+FIchzJLIa6BFyiSS3EAA5DAopoJCU3FKMpaUuwXXzsua/WDYNxM1HdgFXr1JcUTd1JouvcrIDsrCLzDEriSzZ7qCYx2UXZJR9aNGv/a3b+zd2U8QfV48Gx59vy9SzPJmSKFQ3TgEhMk3tb1nZ2VaUH6TOkzOoS9kPWKFn11siXt9d2XWfbKfCrboFtecn4RuRP/XY+W59tBtFAHuS2J0uxk0CsQdimLaYIRZMIBP2FNDUW/DlHiuaVAQZ/HZd6KlagkCIwOUUVJ9XP2RCm+JyqLPBUFPA/U3obhX6WlRdITIOn5ff6rKExCE/OWRsE7Mns0xSEbd7g9aldBjsrgAo6dCOhm/5DpJdKbl3e/6EWvF8PAMtnu09Sj5kqnsSZRlU3Rqyr2avWo6A+U7S04paeUmiqIr8kaap5SmW7gJ9cTOWnQvQr6NoH8uDKHkSAanZEhS67josp/jK1VLLPWKA3s+k4grUwC/dUUuAtNYUtzFbRQd+Io8ZM2P0=", RVM = "g";
+const RV = "CH2tOJomKQdFkhA04b6d3ZHVAgNK7xjs1qtSg/Lt30lIfArkWHgWHZd6pEz/+39vLYN0PzVNX5J70Cq9FZBe2+t3l0+6suOZjqYt8k2zM5C5UgkzZbL9Pq1PSlBlKYL9hS47qlDeQ50RCFaK1WutH/VO21fpEo/HsMz0VHj7SDNS22yhPUOIa28zv0Ofev51D1dECta2MkvfvirqGRIS88NH4PCAjvLdMD+mOJdCPEgF9c34dUn+VutozqB0ZRNvf9vIQfBf03exUSW7W5juVA+eU01VEyRfJ0BYuNv+ItZqB+6DujZra4BlD1FabxaGKjR5sM3NqRFKAavxE+vXLGQig6L0og7QeL30cemS3c4KnAoVCZ2Iqv9ufChsp74svy+aAKGpCVl4gjdMIlvfdEB78rmvRiOoMdp/mmdJcbO5pk4onRcrmP72OSMHhaJ6UdyIyrKgNYNgmtAh/GNW1h5By3hAC7/LUySHdD8IkaxnW4tE0QlDjSZMJ7ekRiXD7Jgs2qnsUHGgK/g/zWmecQRacQGhyB5bXWaQlyewH16+LrogTqFN3acBbOuKZkDLX0mJBSvjuwiHk5Lekm4fz6hDrpFAK5TKGuP7LPdq9LxLjmstlwqqelPBu22I/FrCEdm14o8G9zv1gUFvxWcDzZxS+CGggzS2w+2geFRg45xobykLHGZWzTQhGkTcVqZHXFg4JVRlJFdr9//8Icvno8P5DhbpSwvkcsyKAKjm4+er205sY38V5h/xr4rpjML3tmYzGWzYhG3t9NFmtBr0xFpuwtdObRn/hkVrXRGw9tqijw3h7kCb8mk43vpSDjlhDnHYErNYq8kmK2lP0qKW+Rot5gDnnHlRW+uGQ80Sh5QR0oggpym3IWvJgvMO1t8xohn+G8OkrQQl32Cldnoi61DssyVnRkOEkD+Cev4OawOS8WM5aHq0KV0UU7EA6eEm3/pGaBXdUHGbnW806LuY05uCh72HpDzKTigO0FW1UHi58iNIqzGBFhik9KalNuvU7Cs/fumeKYe/PHGgHneOn2n9AT6wvcJ2BYwTrwFvggNs+/KVLOTmqaqe2npLdvDsF5CXhHPZ/VsfJlkuuPqDacQs5VQ1MFzB+JooIKj4V3T5ZenP4tRLgqizROU5+rniGOOt38/UNRMaZOSJp9LyMVxViRjtXY3Ahv8/Kzz6lcCIsxqtqqPwz3mBQt2rX58u8jJG3P8/aUKZfsUYaYTAoRlitc8eXLU4Eh2DxHLa/xUKGNfPQJWOWYfuinl8C6n1XLIHFouAdErfpAwzFKqErxwP1frWocaurnjx+DeI6Eudk6uQYiN+OyGUWlSXvXTbTtB7u0cwwZ+Rfkw94/kWMhCh+g/cMgE9MsSGCu88zRcU6wTWa0BDZOuUnUTbpg888HuyoB95q98H64a3Ycoc47I38S3AD/fsF2N0oRW0hWtZSJhQGiWFw0+rmQk+TVfvGLkUdklS1x9JkwgXg1N1+w==", RVM = "g";
 try { const _m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (_m) { localStorage.setItem("pt-key", _m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 let OFF = (() => { const d = QS.get("jour"); if (!d) return 0; const t = new Date(d + "T12:00:00"); return isNaN(t) ? 0 : t - Date.now(); })();
 const NOW = () => new Date(Date.now() + OFF);
@@ -911,14 +911,26 @@ async function tkTry(code, anim) {
   return true;
 }
 addEventListener("hashchange", () => { const m = /[#&]c=([A-Za-z0-9-]+)/.exec(location.hash); if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} tkTry(m[1], true); } });
+let TKP = false;
+const tl = x => Array.isArray(x) ? x[TKP ? 1 : 0] : x;
 const todoGet = () => { try { return JSON.parse(localStorage.getItem("pt-todo") || "[]"); } catch (e) { return []; } };
 function ticketHTML() {
   const r = TK, e = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;"), ck = todoGet();
   return `<p class="tk-k">${e(r.k)}</p><p class="tk-t">${e(r.t)}</p><dl class="tk-rows">${r.rows.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join("")}</dl>`
     + (r.note ? `<p class="tk-note">${e(r.note)}</p>` : "")
-    + (r.todo ? `<p class="tk-h">${e(r.todo_t || "Ta to-do list")}</p><ul class="tk-todo">${r.todo.map((x, i) => `<li><label><input type="checkbox" data-i="${i}"${ck.includes(i) ? " checked" : ""}><span>${e(x)}</span></label></li>`).join("")}</ul><button type="button" class="tk-copy" id="tkCopy">Copier dans mes notes</button><span class="tk-ok" id="tkOk" role="status"></span>` : "")
-    + `<p class="tk-fin">${e(r.fin)}</p>`;
+    + (r.todo ? `<p class="tk-h">${e(r.todo_t || "Ta to-do list")}</p><ul class="tk-todo">${r.todo.map((x, i) => `<li${Array.isArray(x) ? " data-dual=\"1\"" : ""}><label><input type="checkbox" data-i="${i}"${ck.includes(i) ? " checked" : ""}><span>${e(tl(x))}</span></label></li>`).join("")}</ul><button type="button" class="tk-copy" id="tkCopy">Copier dans mes notes</button><span class="tk-ok" id="tkOk" role="status"></span>` : "")
+    + `<p class="tk-fin">${(() => { const f = String(r.fin), i = f.lastIndexOf("♥"); return i < 0 ? e(f) : e(f.slice(0, i)) + '<span class="tk-heart" id="tkHeart">♥</span>' + e(f.slice(i + 1)); })()}</p>`;
 }
+function dualRefresh(fade) {
+  const t = $("ticket"); if (!t || !TK || !TK.todo) return;
+  const lis = [...t.querySelectorAll("li[data-dual]")];
+  const apply = () => lis.forEach(li => { const i = +li.querySelector("input").dataset.i; li.querySelector("span").textContent = tl(TK.todo[i]); });
+  if (!fade) { apply(); return; }
+  lis.forEach(li => { li.querySelector("span").style.opacity = "0"; });
+  setTimeout(() => { apply(); lis.forEach(li => { li.querySelector("span").style.opacity = ""; }); }, 230);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && TKP) { TKP = false; dualRefresh(false); } });
+addEventListener("pagehide", () => { TKP = false; });
 function ticketBind(t) {
   t.addEventListener("change", e => { const c = e.target.closest("input[type=checkbox]"); if (!c) return; const i = +c.dataset.i, l = todoGet().filter(x => x !== i); if (c.checked) l.push(i); try { localStorage.setItem("pt-todo", JSON.stringify(l)); } catch (er) {} });
   const go = async () => {
@@ -928,11 +940,17 @@ function ticketBind(t) {
     ok.textContent = "Ce n'est pas la bonne clé… réessaie ♥";
     PING("🔒 Elle a essayé un code : « " + String(inp.value).slice(0, 14) + " »", {tag: "lock", prio: 2});
   };
+  let taps = [];
+  t.addEventListener("click", e => {
+    if (!e.target.closest("#tkHeart")) return;
+    const n = performance.now(); taps = taps.filter(x => n - x < 900); taps.push(n);
+    if (taps.length >= 3) { taps = []; TKP = !TKP; dualRefresh(true); if (TKP) PINGonce("tkpriv", "Elle a trouvé la version privée du billet 😏", {tag: "heart", prio: 3}); }
+  });
   t.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "tkCode") { e.preventDefault(); go(); } });
   t.addEventListener("click", async e => {
     if (e.target.closest("#tkGo")) { go(); return; }
     if (!e.target.closest("#tkCopy")) return;
-    const r = TK, text = "✈️ " + r.todo_t + "\n\n" + r.todo.map(x => "☐ " + x).join("\n"), ok = $("tkOk");
+    const r = TK, text = "✈️ " + r.todo_t + "\n\n" + r.todo.map(x => "☐ " + tl(x)).join("\n"), ok = $("tkOk");
     try { if (navigator.share) { await navigator.share({title: r.todo_t, text}); ok.textContent = "Envoyée ♥"; return; } } catch (er) { if (er && er.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(text); ok.textContent = "Copiée ♥ colle-la dans tes notes"; } catch (er) { ok.textContent = "Garde-la en capture d'écran ♥"; }
   });
@@ -1241,8 +1259,8 @@ function prepSecret() {
   $("name").style.clipPath = RM || !M ? "none" : "inset(-20% 100% -40% 0%)";
 }
 /* ===== fenêtre modale (au milieu de l'écran) ===== */
-const NOTICE = "n18";
-const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
+const NOTICE = "n19";
+const NOTICE_TXT = {n2: "Tu peux maintenant me proposer des musiques (touche le ♪, onglet « Proposer »)… et j'ai glissé quelques petits secrets dans l'appli. À toi de les trouver. ♥", n3: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n4: "Certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n5: "J'ai retouché quelques détails, et certains petits secrets ont changé de visage… à toi de les retrouver. ♥", n6: "J'ai peaufiné quelques détails pour la suite… ♥", n7: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n8: "Encore un petit réglage de mon côté… ♥", n9: "Un dernier petit réglage, promis… ♥", n10: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n11: "Encore un petit réglage de mon côté… ♥", n12: "Petit coup de polish de mon côté… tout devrait être plus fluide. ♥", n13: "Un petit réglage de dernière minute pour la suite… ♥", n14: "Un petit réglage pour aujourd'hui… ♥", n15: "Une petite retouche pour la suite… ♥", n16: "Encore un petit réglage de mon côté… ♥", n17: "J'ai peaufiné quelques détails pour le grand jour… ♥", n18: "J'ai retouché quelques détails pour Noël… ♥", n19: "Un dernier petit réglage pour Noël… ♥"};   /* à changer (n2, n3…) pour afficher la fenêtre « mise à jour » à la prochaine ouverture */
 function modal(title, text, buttons) {
   return new Promise(res => {
     $("mdlT").textContent = title; $("mdlP").textContent = text; const box = $("mdlB"); box.replaceChildren();
@@ -1424,7 +1442,7 @@ async function openSecret() {
 </script>
 <script>
 (() => {
-  const V = "20261217224500";
+  const V = "20261217231500";
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(e => { try { PING("🔔 Service worker refusé — " + (e && (e.name + " " + e.message)), {tag: "warning", prio: 3}); } catch (x) {} }));
   async function check() {
     try {
